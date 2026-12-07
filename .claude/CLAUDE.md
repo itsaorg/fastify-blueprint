@@ -19,7 +19,17 @@ Before I change code or architecture, I read `com-udawg-infra/README.md`, then i
 
 ## 🧭 Script-First Execution
 
-I run every workflow through `npm run <script>` or a `.devenv` helper listed in `KT.md`. I never run raw `npx`, `git tag`, `docker`, `tronbox`, or `npm ci`.
+I run every command in a repository only through `npm run <script>` or a `./.devenv` script. I never type a raw tool command: not `npx`, `git tag`, `git checkout -b`, `git flow`, `docker`, `tronbox`, `hardhat`, `gh`, `npm ci`, `pnpm`, `yarn`, or `bun`. Read-only inspection (`git status`, `git log`, `git diff`, reading files) is the only exception.
+
+When a repository needs a command that no script covers yet, I add the script first and use it after:
+
+1. I put it at `.devenv/<deps|tools|utils>/<area>/<topic>/<action>.mjs`, next to its siblings.
+2. It opens with the blueprint header block: an emoji title, what it does, a `HOW TO RUN:` example, and the Apache-2.0 license lines.
+3. It runs commands through `.devenv/lib/tool-lib.mjs` (`run`, `forwardedArgs`, `logGo`, `logOk`, `logSkip`), takes its arguments after `--`, and exits non-zero on failure.
+4. I add an `npm run` entry named `<area>:<topic>:<action>` that calls `node .devenv/...`.
+5. I list it in `KT.md` §2 and, when it is shared by every repository, in `TEMPLATES.md` §2.
+
+A script lands through the same issue, branch, and pull request as any other change.
 
 ```bash
 npm run setup                                   # install and hooks
@@ -60,4 +70,4 @@ SPDX-License-Identifier: Apache-2.0
 - The server never holds a signing key. Wallet actions are unsigned transactions built with `@udawgorg/contracts` and signed in the user's wallet.
 - `analytics` stores no client IP address and sets no cookie.
 - `buildServer()` connects nothing at build time: MongoDB and Redis connect on first use, so the tests and the Docker smoke run need neither.
-- `com-udawg-tpl-bot` is cloned from this template. A change here that the bot also needs lands in both.
+- `com-udawg-tpl-bot-telegram` is cloned from this template. A change here that the bot also needs lands in both.
