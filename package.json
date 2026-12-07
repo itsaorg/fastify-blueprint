@@ -118,7 +118,13 @@
     "dev": "node .devenv/deps/tsx/watch.mjs",
     "docker:smoke": "node .devenv/tools/docker/smoke/run.mjs",
     "gh:project:status": "node .devenv/tools/gh/project/status.mjs",
-    "npm:deps:add": "node .devenv/tools/npm/deps/add.mjs"
+    "npm:deps:add": "node .devenv/tools/npm/deps/add.mjs",
+    "gh:issue:create": "node .devenv/tools/gh/issue/create.mjs",
+    "gh:issue:preview": "node .devenv/tools/gh/issue/preview.mjs",
+    "gh:pr:edit": "node .devenv/tools/gh/pr/edit.mjs",
+    "gh:pr:checks": "node .devenv/tools/gh/pr/checks.mjs",
+    "gh:comment:create": "node .devenv/tools/gh/comment/create.mjs",
+    "gh:run:watch": "node .devenv/tools/gh/run/watch.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
