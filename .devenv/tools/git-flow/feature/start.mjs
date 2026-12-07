@@ -33,6 +33,7 @@ import { fileURLToPath } from "node:url";
 import { boxBanner, boxDone, forwardedArgs, logInfo } from "../../../lib/tool-lib.mjs";
 import { runGitFlow } from "../utils/command.mjs";
 import { linkIssueToBranch } from "../utils/dev-links.mjs";
+import { setIssueProjectStatus } from "../../gh/project/status.mjs";
 import { parseIssueSlug, resolveIssueBranchName } from "../utils/issue-gate.mjs";
 import { requireCleanSyncedBase, writeCurrentIssue } from "../utils/start-gates.mjs";
 
@@ -68,6 +69,7 @@ export async function startFeature(args = []) {
   }
   if (parsed?.number) {
     linkIssueToBranch(parsed.number, `feature/${resolved.name}`);
+    setIssueProjectStatus(parsed.number, "start");
   }
   return { ok: true, name: resolved.name };
 }

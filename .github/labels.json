@@ -1,13 +1,78 @@
 [
   {
-    "name": "🐞 Bug Report",
-    "description": "Issue Type: Bug or unexpected behavior. Applied by the bug report templates.",
+    "name": "status:backlog",
+    "description": "📥 Status: captured in the backlog, not yet ready to start.",
+    "color": "e3e3e3"
+  },
+  {
+    "name": "status:ready",
+    "description": "📋 Status: scoped with acceptance criteria and ready to start.",
+    "color": "0075ca"
+  },
+  {
+    "name": "status:in-progress",
+    "description": "🏗️ Status: a feature or bugfix branch is open for it.",
+    "color": "1d76db"
+  },
+  {
+    "name": "status:in-review",
+    "description": "👀 Status: its pull request is ready for review.",
+    "color": "dbab09"
+  },
+  {
+    "name": "status:qa",
+    "description": "🧪 Status: merged to develop and being checked on staging.",
+    "color": "5319e7"
+  },
+  {
+    "name": "status:blocked",
+    "description": "⛔ Status: waiting on a decision or another item.",
+    "color": "f4c542"
+  },
+  {
+    "name": "type:feature",
+    "description": "✨ Type: new feature or enhancement. Applied by the feature form.",
+    "color": "a2eeef"
+  },
+  {
+    "name": "type:bug",
+    "description": "🐞 Type: bug or unexpected behavior. Applied by the bug form.",
     "color": "d73a4a"
   },
   {
-    "name": "✨ Feature Request",
-    "description": "Issue Type: New feature or enhancement. Applied by the feature request templates.",
-    "color": "a2eeef"
+    "name": "type:security",
+    "description": "🛡️ Type: security fix or hardening. Applied by the security form.",
+    "color": "b60205"
+  },
+  {
+    "name": "type:infra",
+    "description": "🏗️ Type: servers, Swarm stacks, NGINX, CI, or observability.",
+    "color": "006b75"
+  },
+  {
+    "name": "type:contracts",
+    "description": "⛓️ Type: TRON smart contracts or the @udawgorg/contracts package.",
+    "color": "7d4b12"
+  },
+  {
+    "name": "priority:p0-critical",
+    "description": "🚨 Priority P0: drop everything; production or funds at risk.",
+    "color": "86181d"
+  },
+  {
+    "name": "priority:p1-high",
+    "description": "🔥 Priority P1: next up in the current milestone.",
+    "color": "d93f0b"
+  },
+  {
+    "name": "priority:p2-medium",
+    "description": "🟠 Priority P2: planned for the current milestone.",
+    "color": "fbca04"
+  },
+  {
+    "name": "priority:p3-low",
+    "description": "🟢 Priority P3: nice to have.",
+    "color": "0e8a16"
   },
   {
     "name": "📚 Documentation",
@@ -43,61 +108,6 @@
     "name": "🎨 Style",
     "description": "Issue Type: Code style changes (formatting, and similar)",
     "color": "fef2c0"
-  },
-  {
-    "name": "🗂️ Status: Backlog",
-    "description": "Status: In backlog, not yet prioritized",
-    "color": "e3e3e3"
-  },
-  {
-    "name": "✅ Status: To Do",
-    "description": "Status: Ready to be worked on",
-    "color": "0075ca"
-  },
-  {
-    "name": "🛠️ Status: In Progress",
-    "description": "Status: Actively being worked on",
-    "color": "1d76db"
-  },
-  {
-    "name": "🔍 Status: In Review",
-    "description": "Status: Awaiting peer or maintainer review",
-    "color": "dbab09"
-  },
-  {
-    "name": "🧫 Status: Testing",
-    "description": "Status: Under testing or QA review",
-    "color": "e11d21"
-  },
-  {
-    "name": "🏁 Status: Done",
-    "description": "Status: Completed and verified",
-    "color": "0e8a16"
-  },
-  {
-    "name": "⛔ Status: Blocked",
-    "description": "Status: Blocked by dependencies or other issues",
-    "color": "f4c542"
-  },
-  {
-    "name": "🚨 Priority: Critical",
-    "description": "Priority: Requires immediate attention",
-    "color": "86181d"
-  },
-  {
-    "name": "🔥 Priority: High",
-    "description": "Priority: High priority task",
-    "color": "b60205"
-  },
-  {
-    "name": "🟠 Priority: Medium",
-    "description": "Priority: Medium priority task",
-    "color": "fbca04"
-  },
-  {
-    "name": "🟢 Priority: Low",
-    "description": "Priority: Low priority task",
-    "color": "0e8a16"
   },
   {
     "name": "🌟 Git Flow: Feature",

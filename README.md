@@ -1,157 +1,96 @@
-# @itsaorg/ts-blueprint
+<!--
+ Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
+ SPDX-License-Identifier: Apache-2.0
+-->
 
-[![CI](https://github.com/itsaorg/ts-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/itsaorg/ts-blueprint/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-26-brightgreen.svg)](https://nodejs.org/)
-[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-0A66C2.svg)](https://itsaorg.github.io/ts-blueprint/)
+# ⚡ UpDawg Fastify Service Template (`com-udawg-tpl-fastify`)
 
-GitHub template for Itsa TypeScript libraries. Clone from this repository, rename the package identity, then start product code under `src/`.
+This is the GitHub template I use to create `com-udawg-auth`, `com-udawg-api`, and `com-udawg-analytics`. `com-udawg-tpl-bot` is cloned from it too. It is derived from [`itsaorg/ts-blueprint`](https://github.com/itsaorg/ts-blueprint) and keeps its `.devenv`, Husky, Changesets, Git Flow scripts and `npm run check`.
 
-## 🗂️ Table Of Contents
+The file contents follow `TEMPLATES.md` §5 in `com-udawg-infra`. Read the infra docs in the order its `README.md` gives before changing a service.
 
-- [@itsaorg/ts-blueprint](#itsaorgts-blueprint)
-  - [🗂️ Table Of Contents](#️-table-of-contents)
-  - [📋 Requirements](#-requirements)
-  - [🏗️ Use this template](#️-use-this-template)
-  - [✏️ Rename checklist](#️-rename-checklist)
-  - [⚙️ Operator / GitHub settings](#️-operator--github-settings)
-  - [✅ Readiness](#-readiness)
-    - [P2 backlog (later)](#p2-backlog-later)
-  - [🗺️ Layout](#️-layout)
-  - [⌨️ Key scripts](#️-key-scripts)
-  - [🔗 Links](#-links)
+---
 
-## 📋 Requirements
+## 📑 Table of Contents
 
-- Node.js 26 (see `.nvmrc`; CI and `engines.node` are this major only)
-- npm (ships with Node)
-- Git
-- Git Flow AVH, if you start topic branches with `git flow` or the `.devenv/tools/git-flow/*` helpers
+- [⚡ UpDawg Fastify Service Template (`com-udawg-tpl-fastify`)](#-updawg-fastify-service-template-com-udawg-tpl-fastify)
+  - [📑 Table of Contents](#-table-of-contents)
+  - [🧱 1. What the Service Has](#-1-what-the-service-has)
+  - [🌱 2. Creating a Service From It](#-2-creating-a-service-from-it)
+  - [⚙️ 3. Environment](#️-3-environment)
+  - [🧭 4. Scripts](#-4-scripts)
+  - [🐳 5. Image and Release](#-5-image-and-release)
+  - [📁 6. Layout](#-6-layout)
 
-On Windows, use Git Bash. Install Node from [nodejs.org](https://nodejs.org/), nvm-windows, or fnm. Install Git Flow AVH from the [AVH wiki](https://github.com/petervanderdoes/gitflow-avh/wiki/Installation), then verify with `git flow version`. Prepare soft-skips init when AVH is missing; start/publish/finish helpers print the same install guide and exit.
+---
 
-## 🏗️ Use this template
+## 🧱 1. What the Service Has
 
-1. Open [itsaorg/ts-blueprint](https://github.com/itsaorg/ts-blueprint) on GitHub.
-2. Click **Use this template** → **Create a new repository**.
-3. Choose owner, name, and visibility. Create the repository.
-4. On the template dialog, **include all branches** (not only the default). This repo’s CI and Git Flow expect a `develop` branch on the remote. If you already created the repo without it, push `develop` from this template before day-to-day work:
+| Route          | What it does                                                                     |
+| :------------- | :------------------------------------------------------------------------------- |
+| `GET /health`  | `{ "ok": true }`. The Docker `HEALTHCHECK` and Swarm use it.                     |
+| `GET /metrics` | Prometheus text from `prom-client` default metrics. Prometheus scrapes it.       |
+| `GET /ws`      | A WebSocket route (`@fastify/websocket`) that echoes each message, as a starter. |
 
-```bash
-git fetch origin
-git checkout develop
-git push -u origin develop
-```
+`buildServer()` in `src/server.ts` also creates:
 
-5. Clone your new repository and install:
+- **MongoDB** (`app.mongo`): a `MongoClient` when `MONGO_URL` is set, otherwise `null`. Auth, the API and analytics set it; a channel adapter leaves it unset.
+- **Redis** (`app.redis`): an `ioredis` client that connects on its first command.
 
-```bash
-git clone <your-repo-HTTPS-URL>
-cd <your-repo-directory>
-npm clean-install
-```
+Nothing connects at build time, so the tests and the Docker smoke run need neither database. `SIGINT` and `SIGTERM` close the app, which closes both clients, so a Swarm rolling update stops cleanly.
 
-6. For machine probes, install, and the CI gate:
+## 🌱 2. Creating a Service From It
 
-```bash
-npm run setup
-```
+1. On GitHub, **Use this template** → owner `UdawgOrg`, name `com-udawg-<service>`, private.
+2. Clone it into `com.udawg/`, then `npm run setup`.
+3. Set `name`, `description`, `repository`, `bugs` and `homepage` in `package.json`, the title in `.github/CITATION.cff` and `NOTICE`, and the `## 🎯 This Repository` section in `.claude/CLAUDE.md`.
+4. Set the port the service owns (`auth` 4000, `api` 4001, `telegram-bot` 4002, `analytics` 4003) in `PORT` and in the Dockerfile `EXPOSE` and `HEALTHCHECK`.
+5. Each service writes only its own database: `auth` → `auth`, `api` → `platform`, `analytics` → `analytics`.
 
-`npm clean-install` runs `prepare` (Husky, commit template, gh/npm auth when possible, label sync, git-flow init with tag prefix `v`). Prefer `npm clean-install` for a clean checkout (long form of the old `npm ci` alias). Use `npm install` only when refreshing the lockfile.
+## ⚙️ 3. Environment
 
-## ✏️ Rename checklist
+| Variable    | Default                  | Notes                                                             |
+| :---------- | :----------------------- | :---------------------------------------------------------------- |
+| `PORT`      | `4000`                   | The listen port. The server binds `0.0.0.0`.                      |
+| `MONGO_URL` | unset                    | `mongodb://<role>:<password>@<host>:27017/<db>?authSource=admin`. |
+| `REDIS_URL` | `redis://127.0.0.1:6379` | Redis on `com-udawg-data-vps-1` in production.                    |
 
-Replace blueprint identity with your package before you publish or open Trusted Publishing:
+Amounts never pass through a JavaScript `number`: `bigint` in code, decimal strings in JSON and MongoDB. The service never holds a signing key.
 
-| Location                            | What to change                                                                               |
-| ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| `package.json`                      | `name`, `description`, `keywords`, `repository.url`, `bugs`, `homepage`, `author`, `funding` |
-| `package-lock.json`                 | Refresh via `npm install` after renaming `package.json`                                      |
-| `NOTICE`                            | Package name and one-line description                                                        |
-| `CHANGELOG.md`                      | Clear or rewrite for your first release (Changesets owns later entries)                      |
-| `.github/CITATION.cff`              | Title, authors, `repository-code`, `url`                                                     |
-| `.github/FUNDING.yml`               | Sponsors handle                                                                              |
-| `configs/typedoc.json`              | `"name"`                                                                                     |
-| `src/**` file banners and examples  | Package import name                                                                          |
-| `tests/consumer/public-api.test.ts` | Uses `package.json` `name` automatically; no edit needed after rename                        |
-| npm Trusted Publishing              | `npm run npm:trust` after the GitHub repo and `release.yml` exist                            |
-| Labels                              | `npm run gh:label:sync` when `gh` is authenticated                                           |
-| GitHub repo settings                | See [Operator / GitHub settings](#️-operator--github-settings)                                |
-| `.github/CODEOWNERS`                | Replace default owners with your org/team                                                    |
-| `.github/SUPPORT.md`                | Point issue links at your repository                                                         |
+## 🧭 4. Scripts
 
-Do not change portable paths under `.devenv` or the community policy files under `.github/` unless you mean to fork the toolchain.
+Every command runs through `npm run`. The blueprint scripts are kept; these are the ones this template adds:
 
-## ⚙️ Operator / GitHub settings
+| Script                                      | What it does                                                                                                           |
+| :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                               | Runs `src/server.ts` under `tsx watch`.                                                                                |
+| `npm start`                                 | Runs the built `dist/server.js`.                                                                                       |
+| `npm run docker:smoke`                      | Builds the image, runs it as `udawg-smoke`, checks `/health` and `/metrics`, and removes it. `-- --keep` leaves it up. |
+| `npm run npm:deps:add -- <pkg...>`          | Adds dependencies (`-- --save-dev <pkg...>` for dev ones) without typing `npm install`.                                |
+| `npm run gh:project:status -- <n> <column>` | Moves an issue card on the UpDawg roadmap board. `gf:feature:start` and `gf:bugfix:start` call it.                     |
 
-These cannot live only in git. After creating the repo from the template:
+`npm run check` is the gate CI runs: `tsc:typecheck`, `prettier:check`, `eslint:lint`, `layout:check`, `vitest:run`, `tsc:build`. CI then runs `npm run docker:smoke`.
 
-- [ ] Mark the repository as a **Template repository** (Settings → General) if clones should offer “Use this template”
-- [ ] Enable **GitHub Pages** from the `/docs` folder on `main` (or your docs branch)
-- [ ] Protect `main` and `develop` (required checks: `ci` / `check`; dismiss stale reviews as you prefer)
-- [ ] Bind npm **Trusted Publisher** to this repo’s `.github/workflows/release.yml` (`npm run npm:trust` after rename)
-- [ ] Optionally enable **Discussions** so `.github/DISCUSSION_TEMPLATE/` forms appear
-- [ ] Set description, topics, and homepage URL to match the renamed package
+## 🐳 5. Image and Release
 
-## ✅ Readiness
+The Dockerfile is two `node:26-alpine` stages: `build` compiles `dist/` and prunes dev dependencies, and `runner` ships `dist/`, `node_modules` and `package.json` as the `node` user with a `/health` `HEALTHCHECK`.
 
-**Ready to use (P0/P1 + closed P2 gaps in-repo):** clone as a GitHub template for day-to-day library work through PR → Changesets → tag → npm Trusted Publishing. Includes publish/finish gate bypasses (policy C), `git:tag:version`, `npm:pack:smoke` in CI, FUNDING/CITATION/Discussion templates, package.json polish (`author`/`funding`/`sideEffects`, no lockfile in tarball), and Changesets-only CHANGELOG ownership.
+On a `v*` tag, `.github/workflows/release.yml` runs `npm run check`, pushes the `runner` stage to `ghcr.io/udawgorg/<repo>:<tag>` and `:latest`, and creates the GitHub Release. A service is private and is never published to npm. The rollout is `npm run deploy:service -- <service> <vX.Y.Z>` in `com-udawg-infra`.
 
-Release model: `changeset:add` on topic branches → publish opens the PR → merge → finish cleans up → on `release/*` or `hotfix/*` run `changeset:version` → publish into `main` → `npm run git:tag:version -- --push` → `release.yml` publishes → PR `main` into `develop`.
+CI and release run in this repo for now. They move to the `reusable-ci.yml` and `reusable-release.yml` workflows in `com-udawg-infra` once those exist.
 
-Chore/docs or empty support publish without a bump: `npm run gf:<type>:publish -- --allow-no-changeset` (or confirm on a TTY). Solo finish without an approving review: `npm run gf:<type>:finish -- --allow-unapproved` (or confirm on a TTY). Merged + issue-link gates stay hard.
-
-### P2 backlog (later)
-
-**Still open (upstream / org / optional):**
-
-- [ ] Extra support links in SUPPORT (Discord/forum) if the org has them
-- [ ] Optional Changesets GitHub Action that still respects version-branch rules
-- [ ] Dependabot/Renovate tuning for the eslint/typedoc stack
-- [ ] npm provenance badge after the first real publish
-- [ ] Confirm Trusted Publisher binding after `npm:trust` on a renamed package
-- [ ] Node matrix in CI if `engines.node` ever allows more than `.nvmrc` major `26`
-- [ ] Remove `minimatch` override + TypeDoc patch when upstream supports minimatch >=11.0.1 (**retained, blocked on upstream**)
-- [ ] Consumer clone dry-run checklist (rename → setup → feature → release dry-run)
-- [ ] Org-level template defaults (topics, Pages `docs/`, default branch policy)
-- [ ] Optional monorepo notes (out of scope until needed)
-
-**Closed in this pass:** FUNDING.yml, CITATION.cff, DISCUSSION_TEMPLATE, tag helper, pack smoke in CI, dual `changelog/generate.mjs` removed, devenv helper tests, gate bypasses, package.json polish, operator checklist, README numbering.
-
-## 🗺️ Layout
+## 📁 6. Layout
 
 ```text
-.devenv/            Script library (prepare, setup, lib, tools, deps, utils)
-.husky/             Git hooks (Husky)
-.github/            Issues, PRs, workflows, labels, CONTRIBUTING, FUNDING, CITATION
-configs/            ESLint, Prettier, Vitest, TypeDoc, tsconfig pieces
-docs/               TypeDoc GitHub Pages site (tracked)
-src/                Library source (`base/`, `types/`, package root)
-tests/              Consumer, unit, and devenv helper tests
+src/
+  server.ts        # buildServer(): /health, /metrics, /ws, MongoDB, Redis; the process entry
+  index.ts         # re-exports buildServer
+tests/
+  unit/            # route tests through app.inject and app.injectWS
+  consumer/        # the package entry and package.json shape
+.devenv/
+  deps/tsx/watch.mjs           # npm run dev
+  tools/docker/smoke/run.mjs   # npm run docker:smoke
+  tools/npm/deps/add.mjs       # npm run npm:deps:add
+Dockerfile         # build → runner, node:26-alpine
 ```
-
-`docs/` is the TypeDoc GitHub Pages site. Regenerate with `npm run docify:typedoc` and commit when the public API changes.
-
-## ⌨️ Key scripts
-
-| Script                    | Purpose                                                             |
-| ------------------------- | ------------------------------------------------------------------- |
-| `npm run setup`           | Git/Node checks, `npm clean-install` (runs `prepare`), then `check` |
-| `npm run gh:label:sync`   | Sync `.github/labels.json` with `gh`                                |
-| `npm run gh:setup`        | Ensure `gh` auth, then sync labels                                  |
-| `npm run check`           | Typecheck, format, lint, layout, tests, build                       |
-| `npm run npm:pack:smoke`  | Dry-run pack asserts `dist/` is in the publish tarball              |
-| `npm run git:tag:version` | Create (and optionally `--push`) `v*` from `package.json` on `main` |
-| `npm run docify:typedoc`  | Regenerate the Pages site into `docs/`                              |
-
-The full script table and prepare/setup order live in [CONTRIBUTING](.github/CONTRIBUTING.md). Tutorials are in [HOW-TO](.github/HOW-TO.md).
-
-## 🔗 Links
-
-- [Contributing](.github/CONTRIBUTING.md)
-- [How-to FAQ](.github/HOW-TO.md)
-- [Support](.github/SUPPORT.md)
-- [Code of Conduct](.github/CODE_OF_CONDUCT.md)
-- [Security](.github/SECURITY.md)
-- [Citation](.github/CITATION.cff)
-- [License](LICENSE)

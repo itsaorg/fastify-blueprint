@@ -8,15 +8,15 @@
 
 cff-version: 1.2.0
 message: "If you use this software, please cite it using these metadata."
-title: "@itsaorg/ts-blueprint"
+title: "com-udawg-tpl-fastify"
 type: software
 authors:
   - family-names: Singh
     given-names: Astitv
     alias: astitvsingh
 license: Apache-2.0
-repository-code: "https://github.com/itsaorg/ts-blueprint"
-url: "https://itsaorg.github.io/ts-blueprint/"
+repository-code: "https://github.com/UdawgOrg/com-udawg-tpl-fastify"
+url: "https://github.com/UdawgOrg/com-udawg-tpl-fastify#readme"
 keywords:
   - typescript
   - library

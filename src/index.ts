@@ -1,29 +1,21 @@
 /** ==============================================================
- * 📦 Blueprint package root
+ * 📦 Service entry
  * ---------------------------------------------------------------
- * Public entry for the Itsa TypeScript library blueprint.
- * Import names from this package root.
+ * Re-exports buildServer for tests and TypeDoc. The process
+ * entry is dist/server.js (npm start, the Docker image).
  *
  * HOW TO RUN:
- *   import type {} from "@itsaorg/ts-blueprint";
+ *   import { buildServer } from "./index.js";
  *
  * ---------------------------------------------------------------
- * Copyright 2025-2026 © Astitv Singh <https://github.com/astitvsingh>.
+ * Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
  * Author: Astitv Singh <https://github.com/astitvsingh>
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
 
 /**
- * Public entry for the Itsa TypeScript library blueprint.
- *
- * 💡 Import names from this package root.
- *
- * @example
- * ```ts
- * import type {} from "@itsaorg/ts-blueprint";
- * ```
+ * The UpDawg Fastify service template.
  *
  * @packageDocumentation
  */
-export type {} from "./types/index.js";
-export {} from "./base/index.js";
+export { buildServer } from "./server.js";

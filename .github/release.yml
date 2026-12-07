@@ -17,13 +17,13 @@ changelog:
     - title: Features
       # 🏷️ labels: PR/issue labels that land in this section
       labels:
-        - "✨ Feature Request"
+        - "type:feature"
         - "🌟 Git Flow: Feature"
     # 🐛 Fixes section
     - title: Fixes
       labels:
         - "🐛 Git Flow: Bugfix"
-        - "🐞 Bug Report"
+        - "type:bug"
     # 🔧 Chores section
     - title: Chores
       labels:
