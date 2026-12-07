@@ -1,48 +1,39 @@
 /** ==============================================================
  * 🧪 Public API test
  * ---------------------------------------------------------------
- * Consumer test for the package entry: one root export and no
- * deep imports.
+ * The entry exports buildServer only, and package.json points
+ * main, types and the root export at the built server.
  *
  * HOW TO RUN:
  *   npm run vitest:run
  *
  * ---------------------------------------------------------------
- * Copyright 2025-2026 © Astitv Singh <https://github.com/astitvsingh>.
+ * Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
  * Author: Astitv Singh <https://github.com/astitvsingh>
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
 
 import { describe, expect, it } from "vitest";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import * as api from "../../src/index.js";
 
 const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as {
-  name: string;
+  main: string;
+  private: boolean;
   exports: Record<string, unknown>;
-  dependencies?: Record<string, string>;
+  scripts: Record<string, string>;
 };
 
 describe("public API", () => {
-  it("loads the package entry and keeps a single root export", () => {
-    expect(Object.keys(api)).toEqual([]);
-    expect(typeof pkg.name).toBe("string");
-    expect(pkg.name.length).toBeGreaterThan(0);
-    expect(Object.keys(pkg.exports)).toEqual(["."]);
-    expect(pkg.dependencies ?? {}).toEqual({});
+  it("exports buildServer only", () => {
+    expect(Object.keys(api)).toEqual(["buildServer"]);
+    expect(typeof api.buildServer).toBe("function");
   });
 
-  it("rejects a deep import", () => {
-    const deep = `${pkg.name}/src/base/index.js`;
-    expect(() =>
-      execFileSync(
-        process.execPath,
-        ["--input-type=module", "-e", `await import(${JSON.stringify(deep)})`],
-        {
-          stdio: "pipe",
-        },
-      ),
-    ).toThrow();
+  it("starts from dist/server.js and stays private", () => {
+    expect(pkg.main).toBe("dist/server.js");
+    expect(Object.keys(pkg.exports)).toEqual(["."]);
+    expect(pkg.private).toBe(true);
+    expect(pkg.scripts.start).toBe("node dist/server.js");
   });
 });

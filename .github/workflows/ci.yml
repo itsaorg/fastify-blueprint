@@ -2,7 +2,8 @@
 # 🧪 CI — continuous integration on every push/PR to main and develop
 # =============================================================================
 # 📌 Purpose: run `npm run check` (tsc:typecheck → prettier:check → eslint:lint
-#    → layout:check → vitest:run → tsc:build). Does NOT publish to npm.
+#    → layout:check → vitest:run → tsc:build), then `npm run docker:smoke`
+#    (build the image, boot it, probe /health and /metrics). Publishes nothing.
 # ▶️ Example trigger: push a commit to `main`, or open a PR into `develop`.
 # =============================================================================
 
@@ -34,5 +35,5 @@ jobs:
       - uses: ./.github/actions/setup
       # ✅ check: full CI gate via package.scripts → .devenv
       - run: npm run check
-      # 📦 pack smoke: dry-run tarball must include dist/ (prepublish shape)
-      - run: npm run npm:pack:smoke
+      # 🐳 docker smoke: the service image boots and answers /health and /metrics
+      - run: npm run docker:smoke

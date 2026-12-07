@@ -1,0 +1,46 @@
+# =============================================================================
+# 🛡️ Security hardening — GitHub issue form for planned security work
+# =============================================================================
+# 📌 Purpose: track hardening that is safe to discuss in the open (headers,
+#    rate limits, dependency policy, key rotation runbooks). An undisclosed
+#    vulnerability never goes here: follow SECURITY.md and open a private
+#    security advisory instead.
+# ▶️ Example: "Add a CSP report-only header to admin.udawg.com".
+# =============================================================================
+
+name: Security hardening
+description: Plan a security improvement that is safe to discuss openly
+title: "🛡️ SEC: <slug>"
+labels: ["type:security", "status:backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        I use this form for hardening work only. If you found a live vulnerability, stop and follow SECURITY.md.
+        This form applies the type:security and status:backlog labels.
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk
+      description: What could go wrong today, and who or what it affects.
+      placeholder: Admin pages accept framing from any origin, so …
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed hardening
+      description: The change, named by file, service, or setting.
+      placeholder: Add frame-ancestors 'none' to nginx/conf.d/sites.conf for admin.udawg.com.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checks that prove the hardening works.
+      placeholder: |
+        - [ ] `npm run check` stays green
+        - [ ] The header shows in a curl -I response from staging
+    validations:
+      required: true
