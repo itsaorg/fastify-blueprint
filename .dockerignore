@@ -1,0 +1,13 @@
+# =============================================================================
+# 🐳 .dockerignore — keep the build context small and secret-free
+# =============================================================================
+.git/
+.data/
+.claude/
+.husky/
+node_modules/
+dist/
+coverage/
+docs/
+.env*
+!.env.example

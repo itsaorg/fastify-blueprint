@@ -1,7 +1,7 @@
 {
-  "name": "@itsaorg/ts-blueprint",
-  "description": "TypeScript library blueprint / GitHub template for Itsa repos",
-  "version": "1.0.2",
+  "name": "com-udawg-tpl-fastify",
+  "description": "UpDawg Fastify service template: /health, /metrics, MongoDB, Redis and a WebSocket route. Creates com-udawg-auth, com-udawg-api and com-udawg-analytics.",
+  "version": "0.1.0",
   "author": {
     "name": "Astitv Singh",
     "url": "https://github.com/astitvsingh"
@@ -11,26 +11,30 @@
     "url": "https://github.com/sponsors/astitvsingh"
   },
   "keywords": [
-    "typescript",
-    "library",
-    "blueprint",
-    "github",
-    "template"
+    "udawg",
+    "tron",
+    "fastify",
+    "websocket",
+    "mongodb",
+    "redis",
+    "prometheus",
+    "service-template"
   ],
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "dist/server.js",
+  "types": "dist/server.d.ts",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/itsaorg/ts-blueprint.git"
+    "url": "git+https://github.com/UdawgOrg/com-udawg-tpl-fastify.git"
   },
-  "bugs": "https://github.com/itsaorg/ts-blueprint/issues",
-  "homepage": "https://itsaorg.github.io/ts-blueprint/",
+  "bugs": "https://github.com/UdawgOrg/com-udawg-tpl-fastify/issues",
+  "homepage": "https://github.com/UdawgOrg/com-udawg-tpl-fastify#readme",
   "engines": {
-    "node": "26"
+    "node": ">=26.0.0 <27.0.0"
   },
+  "packageManager": "npm@11.6.2",
   "files": [
     "dist/",
     "package.json",
@@ -39,13 +43,10 @@
     "LICENSE",
     "README.md"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
     }
   },
   "scripts": {
@@ -112,7 +113,12 @@
     "gf:release:finish": "node .devenv/tools/git-flow/release/finish.mjs",
     "gf:support:start": "node .devenv/tools/git-flow/support/start.mjs",
     "gf:support:publish": "node .devenv/tools/git-flow/support/publish.mjs",
-    "gf:support:finish": "node .devenv/tools/git-flow/support/finish.mjs"
+    "gf:support:finish": "node .devenv/tools/git-flow/support/finish.mjs",
+    "start": "node dist/server.js",
+    "dev": "node .devenv/deps/tsx/watch.mjs",
+    "docker:smoke": "node .devenv/tools/docker/smoke/run.mjs",
+    "gh:project:status": "node .devenv/tools/gh/project/status.mjs",
+    "npm:deps:add": "node .devenv/tools/npm/deps/add.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
@@ -120,6 +126,7 @@
     "@commitlint/config-conventional": "^21.2.3",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.5",
+    "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "^5.0.3",
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.8",
@@ -127,6 +134,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.6.1",
     "prettier": "^3.9.10",
+    "tsx": "^4.23.15",
     "typedoc": "^0.28.20",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.71.1",
@@ -138,5 +146,21 @@
   "lint-staged": {
     "*.{ts,js,mjs,cjs,json,md,yml,yaml}": "prettier --config configs/.prettierrc.json --ignore-path configs/prettierignore --write",
     "*.ts": "eslint --config configs/eslint.config.js --fix"
+  },
+  "private": true,
+  "githubProject": {
+    "owner": "UdawgOrg",
+    "number": 1,
+    "statusField": "Status",
+    "statuses": {
+      "start": "🏗️ In Progress"
+    }
+  },
+  "dependencies": {
+    "@fastify/websocket": "^11.3.8",
+    "fastify": "^5.12.8",
+    "ioredis": "^6.1.1",
+    "mongodb": "^7.10.0",
+    "prom-client": "^15.1.3"
   }
 }

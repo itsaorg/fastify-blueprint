@@ -1,30 +1,11 @@
 # Changelog
 
-## 1.0.2
-
-### Patch Changes
-
-- 746f949: Use line-v{major} dist-tags (npm rejects bare v0/v1 as SemVer ranges).
-- f572f43: Document Trusted Publishing bind/verify, Dependabot ops checklist, and ephemeral .git publish body-file hygiene.
-
-## 1.0.1
-
-### Major Changes
-
-- 9c576cf: Harden npm publish dist-tags, version floor on release/hotfix, and realign to 1.0.1 as latest (archive 0.1.1 under v0; deprecate registry 1.0.0).
-
-## 0.1.1
-
-### Patch Changes
-
-- 0f3cb17: Bump lint-staged to 17.6.1 and document Dependabot reaching main via release only.
-
 ## 0.1.0
 
 ### Minor Changes
 
-- 4e9a595: Default finish to merge commits; auto-pick issue forms on typed starts.
+- 04f80cd: I add the Fastify service template: `/health`, Prometheus `/metrics`, a `/ws` WebSocket route, an optional MongoDB client and a lazy Redis client, the multi-stage `node:26-alpine` Dockerfile with `npm run docker:smoke`, and a release workflow that pushes the image to ghcr.io.
 
-## 0.0.0
+### Patch Changes
 
-Unreleased. Name reservation publish is 0.0.0; the first feature cut is 0.1.0.
+- 074dccd: I set `engines.node` to `>=26.0.0 <27.0.0` and `packageManager` to `npm@11.6.2`, and document every part of the template with diagrams: where it sits, its routes and clients, the scripts, the image, CI, the release path and Git Flow.

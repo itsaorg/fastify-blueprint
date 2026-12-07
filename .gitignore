@@ -198,3 +198,12 @@ prompt.txt
 
 # 📌 .devenv/ is committed setup code. Do not ignore it.
 #    Also leave .vscode/, .github/, .husky/, src/, configs/, and public tracked.
+
+# 🔒 .data/: local-only data such as the legacy bot JSON snapshot. It holds user
+#    data and must never be committed.
+.data/
+
+# 🤖 .claude/: the shared CLAUDE.md and settings.json are tracked. Personal
+#    overrides and session worktrees are not.
+.claude/settings.local.json
+.claude/worktrees/

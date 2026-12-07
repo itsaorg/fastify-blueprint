@@ -1,5 +1,5 @@
-@itsaorg/ts-blueprint
-TypeScript library blueprint and GitHub template for Itsa repositories.
+com-udawg-tpl-fastify
+UpDawg Fastify service template for auth, api and analytics.
 
 Copyright © 2026 Astitv Singh
 

@@ -256,8 +256,8 @@ Security and conduct reports do not use these templates. Use `.github/SECURITY.m
 
 The template applies the type label. Do not also invent a label name.
 
-1. Bug report: the YAML form applies `🐞 Bug Report`.
-2. Feature request: the YAML form applies `✨ Feature Request`.
+1. Bug report: the YAML form applies `type:bug` and `status:backlog`.
+2. Feature request: the YAML form applies `type:feature` and `status:backlog`.
 3. Chore or docs: the YAML form applies `🧹 Chore`. Add `📚 Documentation` by hand when the change is docs and not tooling.
 4. Do not open a public issue for a vulnerability or a conduct report, and do not add a security label. Use `.github/SECURITY.md`.
 5. Maintainers apply Status, Priority, and Git Flow labels. Contributors do not need to set those.
