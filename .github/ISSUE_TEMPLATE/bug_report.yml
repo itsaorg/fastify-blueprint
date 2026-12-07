@@ -14,6 +14,8 @@ description: Report a defect in this repository
 title: "🐞 BUG: <slug>"
 # 🏷️ labels: labels applied when the issue is opened
 labels: ["type:bug", "status:backlog"]
+# 🗂️ projects: adds the issue to the Master Roadmap board on creation
+projects: ["UdawgOrg/1"]
 # 📋 body: ordered form elements
 body:
   # 📝 markdown: static text, not a submitted field

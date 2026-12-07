@@ -12,6 +12,8 @@ name: Security hardening
 description: Plan a security improvement that is safe to discuss openly
 title: "🛡️ SEC: <slug>"
 labels: ["type:security", "status:backlog"]
+# 🗂️ projects: adds the issue to the Master Roadmap board on creation
+projects: ["UdawgOrg/1"]
 body:
   - type: markdown
     attributes:

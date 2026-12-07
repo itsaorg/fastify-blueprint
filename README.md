@@ -221,13 +221,16 @@ flowchart LR
 
 Every command runs through `npm run` or a `./.devenv` script. The blueprint scripts are kept; these are the ones this template adds:
 
-| Script                                      | What it does                                                                                                           |
-| :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                               | Runs `src/server.ts` under `tsx watch`.                                                                                |
-| `npm start`                                 | Runs the built `dist/server.js`.                                                                                       |
-| `npm run docker:smoke`                      | Builds the image, runs it as `udawg-smoke`, checks `/health` and `/metrics`, and removes it. `-- --keep` leaves it up. |
-| `npm run npm:deps:add -- <pkg...>`          | Adds dependencies (`-- --save-dev <pkg...>` for dev ones) without typing `npm install`.                                |
-| `npm run gh:project:status -- <n> <column>` | Moves an issue card on the UpDawg roadmap board. `gf:feature:start` and `gf:bugfix:start` call it.                     |
+| Script                                                       | What it does                                                                                                           |
+| :----------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                                | Runs `src/server.ts` under `tsx watch`.                                                                                |
+| `npm start`                                                  | Runs the built `dist/server.js`.                                                                                       |
+| `npm run docker:smoke`                                       | Builds the image, runs it as `udawg-smoke`, checks `/health` and `/metrics`, and removes it. `-- --keep` leaves it up. |
+| `npm run npm:deps:add -- <pkg...>`                           | Adds dependencies (`-- --save-dev <pkg...>` for dev ones) without typing `npm install`.                                |
+| `npm run gh:project:status -- <n> <column>`                  | Moves an issue card on the UpDawg roadmap board. `gf:feature:start` and `gf:bugfix:start` call it.                     |
+| `npm run gh:run:watch -- <workflow> [ref]`                   | Follows the newest run of a workflow, such as `release.yml` for a tag, and fails when the run fails.                   |
+| `npm run gh:pr:checks -- <n> [--watch]`                      | Shows a pull request's checks; `--watch` waits for them.                                                               |
+| `npm run gh:issue:create`, `gh:pr:edit`, `gh:comment:create` | Issue, pull request and comment helpers, so the GitHub CLI is never typed by hand.                                     |
 
 ```mermaid
 mindmap
@@ -252,6 +255,7 @@ mindmap
       changeset:add
       changeset:version
       git:tag:version
+      gh:run:watch
 ```
 
 `npm run check` is the gate CI runs, and it stops at the first failure:
@@ -321,6 +325,7 @@ sequenceDiagram
     WF->>GHCR: docker/login-action (GITHUB_TOKEN, packages: write)
     WF->>GHCR: build-push runner → :v0.1.0 and :latest
     WF->>GH: gh release create v0.1.0 --generate-notes
+    Me->>WF: npm run gh:run:watch -- release.yml v0.1.0
     Me->>SW: npm run deploy:service -- <service> v0.1.0
     SW->>GHCR: pull :v0.1.0 · rolling update · /health gate
 ```
@@ -374,6 +379,7 @@ npm run gf:release:start -- <x.y.z>             # then npm run changeset:version
 npm run gf:release:publish                      # PR into main
 npm run gf:release:finish -- --allow-unapproved # after the PR merges
 npm run git:tag:version -- --push               # triggers release.yml
+npm run gh:run:watch -- release.yml v<x.y.z>    # follow the release run
 ```
 
 ## 📁 13. Layout
