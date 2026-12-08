@@ -6,15 +6,168 @@
     "sessionUrl": false
   },
   "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git branch -a*)",
+      "Bash(git branch -vv*)",
+      "Bash(git branch --list*)",
+      "Bash(git remote -v)",
+      "Bash(git fetch --prune *)",
+      "Bash(git stash list*)",
+      "Bash(git for-each-ref *)",
+      "Bash(git rev-parse *)",
+      "Bash(git -C * status*)",
+      "Bash(git -C * log *)",
+      "Bash(git -C * diff*)",
+      "Bash(git -C * branch -a*)",
+      "Bash(git -C * branch -vv*)",
+      "Bash(git -C * remote -v)",
+      "Bash(git -C * fetch --prune *)",
+      "Bash(git -C * stash list*)",
+      "Bash(git -C * for-each-ref *)",
+
+      "Bash(npm run setup)",
+      "Bash(npm run check)",
+      "Bash(npm run check *)",
+      "Bash(npm run tsc:*)",
+      "Bash(npm run format*)",
+      "Bash(npm run prettier:*)",
+      "Bash(npm run eslint:*)",
+      "Bash(npm run layout:check*)",
+      "Bash(npm run vitest*)",
+      "Bash(npm run commitlint*)",
+      "Bash(npm run lint-staged*)",
+      "Bash(npm run build)",
+      "Bash(npm run build *)",
+      "Bash(npm run clean:dist*)",
+      "Bash(npm run clean:coverage*)",
+      "Bash(npm run clean:docs*)",
+      "Bash(npm run clean:out*)",
+      "Bash(npm run clean:next*)",
+      "Bash(npm run docify:typedoc*)",
+      "Bash(npm run typedoc:build*)",
+      "Bash(npm run changeset:add*)",
+      "Bash(npm run changeset:status*)",
+
+      "Bash(npm run start)",
+      "Bash(npm run dev)",
+      "Bash(npm run next:build*)",
+      "Bash(npm run next:dev*)",
+      "Bash(npm run next:serve*)",
+      "Bash(npm run docker:smoke*)",
+      "Bash(npm run docker:assets:*)",
+      "Bash(npm run docker:redis:*)",
+
+      "Bash(npm run hardhat:compile*)",
+      "Bash(npm run hardhat:test*)",
+      "Bash(npm run abi:generate*)",
+      "Bash(npm run tron:node:*)",
+      "Bash(npm run migrate:new *)",
+      "Bash(npm run migrate:status*)",
+      "Bash(npm run migrate:dry-run *)",
+
+      "Bash(npm run npm:pack:smoke*)",
+      "Bash(npm run npm:list-published-versions*)",
+      "Bash(npm run npm:max-semver*)",
+      "Bash(npm run npm:resolve-publish-dist-tag*)",
+
+      "Bash(npm run gf:feature:start *)",
+      "Bash(npm run gf:feature:publish*)",
+      "Bash(npm run gf:bugfix:start *)",
+      "Bash(npm run gf:bugfix:publish*)",
+      "Bash(npm run gh:project:status *)",
+      "Bash(npm run gh:pr:dependabot:*)",
+      "Bash(node .devenv/tools/gh/issue/preview.mjs*)",
+      "Bash(node .devenv/tools/gh/pr/preview.mjs*)",
+      "Bash(node .devenv/tools/gh/pr/merge-preview.mjs*)",
+      "Bash(node .devenv/tools/gh/auth/status.mjs*)",
+      "Bash(node .devenv/tools/gh/label/list.mjs*)"
+    ],
+    "ask": [
+      "Bash(npm run gf:feature:finish*)",
+      "Bash(npm run gf:bugfix:finish*)",
+      "Bash(npm run gf:hotfix:*)",
+      "Bash(npm run gf:release:*)",
+      "Bash(npm run gf:support:*)",
+      "Bash(npm run changeset:version*)",
+      "Bash(npm run git:tag:version*)",
+      "Bash(npm run git:develop:publish*)",
+      "Bash(npm run npm:publish:*)",
+      "Bash(npm run npm:release*)",
+      "Bash(npm run npm:trust*)",
+      "Bash(npm run npm:deprecate:*)",
+      "Bash(npm run npm:deps:add*)",
+      "Bash(npm run clean:modules*)",
+      "Bash(npm run clean:all*)",
+      "Bash(npm run migrate:up*)",
+      "Bash(npm run migrate:propose*)",
+      "Bash(npm run migrate:record*)",
+      "Bash(npm run migrate:backup*)",
+      "Bash(npm run migrate:execute*)",
+      "Bash(npm run migrate:verify*)",
+      "Bash(npm run contracts:*)",
+      "Bash(npm run gh:repo:*)",
+      "Bash(npm run gh:label:sync*)",
+      "Bash(npm run gh:setup*)",
+      "Bash(npm run swarm:*)",
+      "Bash(npm run stack:*)",
+      "Bash(npm run deploy:*)",
+      "Bash(npm run droplet:*)",
+      "Bash(node .devenv/tools/gh/issue/create.mjs*)",
+      "Bash(node .devenv/tools/gh/pr/create.mjs*)",
+      "Bash(node .devenv/tools/gh/pr/merge.mjs*)",
+      "Bash(git push *)"
+    ],
     "deny": [
       "Bash(npx:*)",
       "Bash(npm ci:*)",
+      "Bash(npm publish:*)",
       "Bash(git tag:*)",
+      "Bash(git flow:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(git switch -c:*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git merge --squash*)",
+      "Bash(git reset --hard*)",
       "Bash(docker:*)",
       "Bash(tronbox:*)",
+      "Bash(hardhat:*)",
+      "Bash(gh:*)",
       "Bash(pnpm:*)",
       "Bash(yarn:*)",
       "Bash(bun:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-written-file.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
