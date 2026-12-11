@@ -1,7 +1,7 @@
 {
   "name": "com-udawg-tpl-fastify",
   "description": "UpDawg Fastify service template: /health, /metrics, MongoDB, Redis and a WebSocket route. Creates com-udawg-auth, com-udawg-api and com-udawg-analytics.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Astitv Singh",
     "url": "https://github.com/astitvsingh"
