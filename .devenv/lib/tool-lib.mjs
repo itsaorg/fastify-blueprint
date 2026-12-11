@@ -72,6 +72,23 @@ export function findRepoRoot(startDir) {
 export const repoRoot = findRepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 
 /**
+ * Reads `publishConfig.access` from the root `package.json` (default `public`).
+ *
+ * @returns {"public" | "restricted"} The npm access level for `npm publish --access`.
+ * @throws {Error} When the value is neither `public` nor `restricted`.
+ */
+export function readPublishAccess() {
+  const pkg = JSON.parse(readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+  const access = pkg.publishConfig?.access ?? "public";
+  if (access !== "public" && access !== "restricted") {
+    throw new Error(
+      `package.json publishConfig.access must be public or restricted, got ${access}`,
+    );
+  }
+  return access;
+}
+
+/**
  * @typedef {object} PackageIdentity
  * @property {string} name - npm package name from `package.json`.
  * @property {string} version - Semver version from `package.json`.

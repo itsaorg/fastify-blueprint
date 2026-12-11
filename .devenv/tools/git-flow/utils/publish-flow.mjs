@@ -584,12 +584,51 @@ export function resolvePullRequestBody(options = {}) {
 }
 
 /**
+ * Reads the linked issue's title and assignees, so a non-interactive
+ * publish opens the PR with the issue's title (not the branch slug)
+ * and the same assignees. Soft-fails to empty values.
+ *
+ * @param {string | null} issueNumber - Issue digits, or null.
+ * @returns {{ title: string, assignees: string[] }} Issue metadata.
+ *
+ * @example
+ * readIssueMeta("42"); // { title: "feat: add export", assignees: ["astitvsingh"] }
+ */
+export function readIssueMeta(issueNumber) {
+  if (!issueNumber) {
+    return { title: "", assignees: [] };
+  }
+  const result = spawnSync(
+    "gh",
+    ["issue", "view", String(issueNumber), "--json", "title,assignees"],
+    { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+  );
+  if ((result.status ?? 1) !== 0) {
+    logSkip(`Could not read issue #${issueNumber}; PR title and assignees fall back.`);
+    return { title: "", assignees: [] };
+  }
+  try {
+    const data = JSON.parse(String(result.stdout ?? "{}"));
+    return {
+      title: String(data.title || "").trim(),
+      assignees: (Array.isArray(data.assignees) ? data.assignees : [])
+        .map((item) => String(item?.login || ""))
+        .filter(Boolean),
+    };
+  } catch {
+    return { title: "", assignees: [] };
+  }
+}
+
+/**
  * Creates a pull request when none is open for the head branch.
  *
  * Opens `.git/PR_EDITMSG` (or reads `--body-file`), refuses an empty
  * Summary, then creates with `gh pr create --body-file`. Resets the
- * draft to the template after a successful create. Prompts assignees
- * on a TTY (skipped non-interactively). Links the issue Development
+ * draft to the template after a successful create. The title is the
+ * body's first `#` heading, else the linked issue's title, else the
+ * branch slug. Assignees are the issue's assignees plus any picked on
+ * a TTY (the picker is skipped non-interactively). Links the issue Development
  * sidebar after create (and when attaching to an existing open PR).
  *
  * @param {object} options - Create options.
@@ -645,7 +684,8 @@ export async function ensurePullRequest(options) {
   const shortName = headBranch.includes("/")
     ? headBranch.slice(headBranch.indexOf("/") + 1)
     : headBranch;
-  const title = parseMarkdownTitle(resolved.body) || shortName;
+  const issueMeta = readIssueMeta(issueNumber);
+  const title = parseMarkdownTitle(resolved.body) || issueMeta.title || shortName;
 
   writeFileSync(PR_EDITMSG, resolved.body, "utf8");
 
@@ -653,7 +693,8 @@ export async function ensurePullRequest(options) {
     gitFlowType: gitFlowType || "",
     promptExtras: true,
   });
-  const assignees = await promptIssueAssignees();
+  const extraAssignees = await promptIssueAssignees();
+  const assignees = [...new Set([...issueMeta.assignees, ...extraAssignees])];
   const createArgs = ["pr", "create", "--base", base, "--title", title, "--body-file", PR_EDITMSG];
   appendLabelArgs(createArgs, labels);
   for (const login of assignees) {

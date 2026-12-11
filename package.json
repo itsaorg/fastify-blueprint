@@ -94,6 +94,11 @@
     "setup": "node .devenv/setup.mjs",
     "git:setup": "node .devenv/tools/git/setup.mjs",
     "git:tag:version": "node .devenv/tools/git/tag-version.mjs",
+    "git:pull": "node .devenv/tools/git/pull.mjs",
+    "git:switch": "node .devenv/tools/git/switch.mjs",
+    "git:sync:base": "node .devenv/tools/git/sync-base.mjs",
+    "git:upstream:set": "node .devenv/tools/git/upstream/set.mjs",
+    "git:tag:verify": "node .devenv/tools/git/verify-tag.mjs",
     "node:setup": "node .devenv/tools/node/setup.mjs",
     "npm:setup": "node .devenv/tools/npm/setup.mjs",
     "gf:setup": "node .devenv/tools/git-flow/setup.mjs",
@@ -125,7 +130,13 @@
     "gh:pr:edit": "node .devenv/tools/gh/pr/edit.mjs",
     "gh:pr:checks": "node .devenv/tools/gh/pr/checks.mjs",
     "gh:comment:create": "node .devenv/tools/gh/comment/create.mjs",
-    "gh:run:watch": "node .devenv/tools/gh/run/watch.mjs"
+    "gh:run:watch": "node .devenv/tools/gh/run/watch.mjs",
+    "gh:milestone:ensure": "node .devenv/tools/gh/milestone/ensure.mjs",
+    "gh:pr:assign": "node .devenv/tools/gh/pr/assign.mjs",
+    "gh:pr:dependabot": "node .devenv/tools/gh/pr/dependabot.mjs",
+    "gh:release:status": "node .devenv/tools/gh/release/status.mjs",
+    "gh:run:logs": "node .devenv/tools/gh/run/logs.mjs",
+    "gh:run:rerun": "node .devenv/tools/gh/run/rerun.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
