@@ -7,7 +7,8 @@
 #    schema cached on 2026-10-16 only allows separator, so this modeline binds
 #    the current SchemaStore file instead of that cache.
 # =============================================================================
-# 📌 Purpose: weekly PRs for npm deps and GitHub Actions versions.
+# 📌 Purpose: weekly PRs for npm deps, GitHub Actions versions and the
+#    node:26-alpine base image, always into develop (never main).
 # ⚠️ Path is REQUIRED: `.github/dependabot.yml` (or `.yaml`).
 #    Do NOT move this under `.github/workflows/` — GitHub will ignore it there.
 # ▶️ Example: Dependabot opens a PR bumping eslint; CI runs on that PR.
@@ -18,8 +19,8 @@
 #    assignees, reviewers, milestone — need people or milestone ids. This file
 #      is copied into other repos and names none.
 #    cooldown — version updates already wait 3 days. Security updates ignore it.
-#    directories, exclude-paths, top-level registries — one directory: / covers
-#      the root manifest and the workflows.
+#    exclude-paths, top-level registries — npm needs only directory: /;
+#      github-actions lists directories to reach the composite actions too.
 #    groups, multi-ecosystem-groups — would invalidate the solo branch template
 #      and mix unrelated bumps into one pull request.
 #    insecure-external-code-execution, per-ecosystem registries — private
@@ -97,8 +98,11 @@ updates:
     versioning-strategy: "auto"
   # ⚙️ github-actions ecosystem (uses: actions/* in workflows)
   - package-ecosystem: github-actions
-    # 📁 directory: "/" scans all workflow files under .github/workflows
-    directory: /
+    # 📁 directories: "/" scans the workflows; .github/actions/* scans the
+    #    composite actions (setup), which "/" alone never reaches
+    directories:
+      - "/"
+      - "/.github/actions/*"
     # 🌿 target-branch: Git Flow integration branch (never main)
     target-branch: "develop"
     # 🗓️ schedule: same weekly slot as npm
@@ -124,3 +128,26 @@ updates:
       include: "scope"
     # 🔢 open-pull-requests-limit: version-update cap. Security cap stays 10.
     open-pull-requests-limit: 5
+
+  # 🐳 docker: the node:26-alpine base image in the Dockerfile
+  - package-ecosystem: docker
+    # 📁 directory: the Dockerfile sits at the repo root
+    directory: /
+    # 🌿 target-branch: Git Flow integration branch (never main)
+    target-branch: "develop"
+    # 🗓️ schedule: same weekly slot as npm
+    schedule:
+      interval: weekly
+      day: "monday"
+      time: "09:00"
+      timezone: "Etc/UTC"
+    # 🚫 ignore: Node majors move with .nvmrc and engines, never through Dependabot.
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    # 🏷️ labels: same label as the other ecosystems
+    labels:
+      - "🔗 Dependencies"
+    # 💬 commit-message: image bumps are build changes
+    commit-message:
+      prefix: "build"

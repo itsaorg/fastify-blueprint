@@ -13,6 +13,8 @@ description: Tooling, docs, or maintenance
 title: "🧹 CHORE: <slug>"
 # 🏷️ labels: labels applied when the issue is opened
 labels: ["🧹 Chore"]
+# 🗂️ projects: adds the issue to the Master Roadmap board on creation
+projects: ["UdawgOrg/1"]
 # 📋 body: ordered form elements
 body:
   # 📝 markdown: static intro, not a submitted field
