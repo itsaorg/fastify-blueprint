@@ -7,7 +7,8 @@
 #    schema cached on 2026-10-16 only allows separator, so this modeline binds
 #    the current SchemaStore file instead of that cache.
 # =============================================================================
-# 📌 Purpose: weekly PRs for npm deps and GitHub Actions versions.
+# 📌 Purpose: weekly PRs for npm deps, GitHub Actions versions and the
+#    node:26-alpine base image, always into develop (never main).
 # ⚠️ Path is REQUIRED: `.github/dependabot.yml` (or `.yaml`).
 #    Do NOT move this under `.github/workflows/` — GitHub will ignore it there.
 # ▶️ Example: Dependabot opens a PR bumping eslint; CI runs on that PR.
@@ -124,3 +125,26 @@ updates:
       include: "scope"
     # 🔢 open-pull-requests-limit: version-update cap. Security cap stays 10.
     open-pull-requests-limit: 5
+
+  # 🐳 docker: the node:26-alpine base image in the Dockerfile
+  - package-ecosystem: docker
+    # 📁 directory: the Dockerfile sits at the repo root
+    directory: /
+    # 🌿 target-branch: Git Flow integration branch (never main)
+    target-branch: "develop"
+    # 🗓️ schedule: same weekly slot as npm
+    schedule:
+      interval: weekly
+      day: "monday"
+      time: "09:00"
+      timezone: "Etc/UTC"
+    # 🚫 ignore: Node majors move with .nvmrc and engines, never through Dependabot.
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    # 🏷️ labels: same label as the other ecosystems
+    labels:
+      - "🔗 Dependencies"
+    # 💬 commit-message: image bumps are build changes
+    commit-message:
+      prefix: "build"
