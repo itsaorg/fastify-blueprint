@@ -111,6 +111,7 @@
     "gf:release:start": "node .devenv/tools/git-flow/release/start.mjs",
     "gf:release:publish": "node .devenv/tools/git-flow/release/publish.mjs",
     "gf:release:finish": "node .devenv/tools/git-flow/release/finish.mjs",
+    "gf:release:backmerge": "node .devenv/tools/git-flow/release/backmerge.mjs",
     "gf:support:start": "node .devenv/tools/git-flow/support/start.mjs",
     "gf:support:publish": "node .devenv/tools/git-flow/support/publish.mjs",
     "gf:support:finish": "node .devenv/tools/git-flow/support/finish.mjs",
