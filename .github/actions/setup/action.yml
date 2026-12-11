@@ -19,7 +19,7 @@ runs:
   # 📋 steps: install Node, then npm clean-install
   steps:
     # 🟢 setup-node: official action to install Node.js
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v7
       # ⚙️ with: inputs to setup-node
       with:
         # 📌 node-version-file: read engine version from repo root .nvmrc

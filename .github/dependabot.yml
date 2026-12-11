@@ -19,8 +19,8 @@
 #    assignees, reviewers, milestone — need people or milestone ids. This file
 #      is copied into other repos and names none.
 #    cooldown — version updates already wait 3 days. Security updates ignore it.
-#    directories, exclude-paths, top-level registries — one directory: / covers
-#      the root manifest and the workflows.
+#    exclude-paths, top-level registries — npm needs only directory: /;
+#      github-actions lists directories to reach the composite actions too.
 #    groups, multi-ecosystem-groups — would invalidate the solo branch template
 #      and mix unrelated bumps into one pull request.
 #    insecure-external-code-execution, per-ecosystem registries — private
@@ -98,8 +98,11 @@ updates:
     versioning-strategy: "auto"
   # ⚙️ github-actions ecosystem (uses: actions/* in workflows)
   - package-ecosystem: github-actions
-    # 📁 directory: "/" scans all workflow files under .github/workflows
-    directory: /
+    # 📁 directories: "/" scans the workflows; .github/actions/* scans the
+    #    composite actions (setup), which "/" alone never reaches
+    directories:
+      - "/"
+      - "/.github/actions/*"
     # 🌿 target-branch: Git Flow integration branch (never main)
     target-branch: "develop"
     # 🗓️ schedule: same weekly slot as npm
