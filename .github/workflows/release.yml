@@ -41,7 +41,7 @@ jobs:
       # ✅ check: full CI gate
       - run: npm run check
       # 🔑 ghcr login with the workflow token
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
