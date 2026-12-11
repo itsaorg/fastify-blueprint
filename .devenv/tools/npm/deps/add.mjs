@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 
 /** ==============================================================
- * ➕ Add npm dependencies
+ * 📦 npm deps add
  * ---------------------------------------------------------------
- * Adds packages to package.json and package-lock.json with
- * `npm install`, so nobody types the raw command. Pass the
- * packages after `--`; add `--save-dev` for dev dependencies.
+ * Adds or upgrades npm dependencies and rewrites package.json and
+ * package-lock.json in one step. Pass the package specs after
+ * `--`; add `--save-dev` for tooling. Fresh installs of an
+ * existing lockfile stay on `npm clean-install` (`npm run setup`).
  *
  * HOW TO RUN:
- *   npm run npm:deps:add -- fastify @fastify/websocket
- *   npm run npm:deps:add -- --save-dev tsx
+ *   npm run npm:deps:add -- next@^16 react@^19 react-dom@^19
+ *   npm run npm:deps:add -- --save-dev @types/react
+ *   node .devenv/tools/npm/deps/add.mjs globe.gl
  *
  * ---------------------------------------------------------------
  * Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
@@ -18,23 +20,25 @@
  * ============================================================== */
 
 /**
- * npm script `npm:deps:add` — `npm install <packages>`.
+ * npm script `npm:deps:add` — `npm install <specs>` with a lockfile update.
  *
  * @module npm-deps-add
  */
 
 import { boxBanner, boxDone, forwardedArgs, logError, run } from "../../../lib/tool-lib.mjs";
 
-const args = forwardedArgs();
-if (!args.some((arg) => !arg.startsWith("-"))) {
-  logError("name at least one package: npm run npm:deps:add -- <package...>");
+const specs = forwardedArgs();
+if (specs.filter((arg) => !arg.startsWith("-")).length === 0) {
+  logError("Pass at least one package spec after --, e.g. npm run npm:deps:add -- next@^16");
   process.exit(1);
 }
-boxBanner(`▶️  npm:deps:add — ${args.join(" ")}`);
+
+boxBanner("▶️  npm:deps:add");
 try {
-  run(`npm install ${args.map((arg) => JSON.stringify(arg)).join(" ")}`);
+  run(`npm install ${specs.map((arg) => JSON.stringify(arg)).join(" ")}`);
   boxDone("npm:deps:add");
+  process.exitCode = 0;
 } catch {
   logError("npm:deps:add failed");
-  process.exit(1);
+  process.exitCode = 1;
 }
