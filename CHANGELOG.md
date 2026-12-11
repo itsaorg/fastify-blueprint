@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+### Patch Changes
+
+- f762fdd: Add npm run gf:release:backmerge to merge main back into develop after a release
+- 9e9622d: I add `npm run gh:run:watch` to follow a workflow run such as `release.yml`, bring over the `gh:pr:checks`, `gh:pr:edit`, `gh:comment:create` and `gh:issue:*` scripts from `com-udawg-infra`, and add every issue form to the Master Roadmap board.
+
 ## 0.1.0
 
 ### Minor Changes
