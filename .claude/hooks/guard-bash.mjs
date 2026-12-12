@@ -98,7 +98,7 @@ for (const segment of segments(command)) {
       block(
         `Blocked by the script-first rule: "${name}" is a raw tool command. ` +
           "Use the matching `npm run <script>` or `./.devenv` script. If none exists, " +
-          "add one first (KT.md §2.6) and ship it through an issue and a pull request.",
+          "add one first (manuals/KT.md §2.6) and ship it through an issue and a pull request.",
       );
     }
   }
