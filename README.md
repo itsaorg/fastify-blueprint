@@ -7,7 +7,7 @@
 
 This is the GitHub template I use to create `com-udawg-auth`, `com-udawg-api`, and `com-udawg-analytics`. `com-udawg-tpl-bot-telegram` is cloned from it too. It is derived from [`itsaorg/ts-blueprint`](https://github.com/itsaorg/ts-blueprint) and keeps its `.devenv`, Husky, Changesets, Git Flow scripts and `npm run check`.
 
-The file contents follow `TEMPLATES.md` §5 in `com-udawg-infra`. I read the infra docs in the order its `README.md` gives before I change a service.
+The file contents follow `manuals/TEMPLATES.md` §5 in `com-udawg-infra`. I read the infra docs in the order its `README.md` gives before I change a service.
 
 ---
 

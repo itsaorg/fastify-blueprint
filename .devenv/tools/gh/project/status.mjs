@@ -7,7 +7,9 @@
  * package.json `githubProject` to a Status column. `gf:feature:start`
  * and `gf:bugfix:start` call it with the `start` status, so the
  * card moves to In Progress as soon as the branch exists. The card
- * is added to the project first when it is missing.
+ * is added to the project first when it is missing. A GitHub
+ * template repository (`com-udawg-tpl-*`) stays off the project, so
+ * there it logs a skip.
  *
  * Soft-fails: a missing config, a missing `project` scope, or an
  * unknown column logs a skip and never fails the calling script.
@@ -83,14 +85,14 @@ export function readProjectConfig() {
 /**
  * Resolves the current repository as owner and name.
  *
- * @returns {{ owner: string, name: string } | null} Repository, or null.
+ * @returns {{ owner: string, name: string, isTemplate: boolean } | null} Repository, or null.
  */
 function currentRepo() {
   try {
-    const parsed = JSON.parse(run("gh repo view --json owner,name", { inherit: false }));
+    const parsed = JSON.parse(run("gh repo view --json owner,name,isTemplate", { inherit: false }));
     const owner = parsed?.owner?.login;
     const name = parsed?.name;
-    return owner && name ? { owner, name } : null;
+    return owner && name ? { owner, name, isTemplate: parsed?.isTemplate === true } : null;
   } catch {
     return null;
   }
@@ -162,6 +164,10 @@ export function setIssueProjectStatus(issueNumber, status) {
   const number = Number.parseInt(String(issueNumber), 10);
   if (!repo || !Number.isInteger(number)) {
     logSkip("Could not resolve the repository or issue; project status skipped.");
+    return { ok: false };
+  }
+  if (repo.isTemplate) {
+    logSkip(`${repo.name} is a template repository and stays off the project; status skipped.`);
     return { ok: false };
   }
 
