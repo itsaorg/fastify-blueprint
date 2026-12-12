@@ -30,6 +30,16 @@
     "color": "f4c542"
   },
   {
+    "name": "✴️ ACC",
+    "description": "✴️ Agent: claimed by Claude Code (Agent Claude Code).",
+    "color": "d97757"
+  },
+  {
+    "name": "🛸 AAG",
+    "description": "🛸 Agent: claimed by Antigravity (Agent AntiGravity).",
+    "color": "4285f4"
+  },
+  {
     "name": "type:feature",
     "description": "✨ Type: new feature or enhancement. Applied by the feature form.",
     "color": "a2eeef"
