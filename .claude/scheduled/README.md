@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # ⏰ Scheduled task definitions
 
-Each file here defines one recurring check: its schedule (Asia/Kolkata), where it runs, and the prompt. They are definitions only. Nothing runs until I register one, either as a desktop scheduled task in the Claude app (Code tab → Scheduled) pointed at `D:\GitHub\astitvsingh\multi-repo-projects\com.udawg`, or with `/schedule` for a cloud run.
+Each file here defines one recurring check: its schedule (Asia/Kolkata), where it runs, and the prompt. They are definitions only. Nothing runs until I register one, either as a desktop scheduled task in the Claude app (Code tab → Scheduled) pointed at `D:\GitHub\udawgorg\multi-repo-projects\com-udawg-workspace`, or with `/schedule` for a cloud run.
 
 Every task reports and proposes; none of them merges, tags, publishes, deletes branches, or changes GitHub settings on its own.
 

@@ -2,7 +2,7 @@
 name: udawg-dependency-prs
 schedule: "0 10 * * 1,4"
 timezone: Asia/Kolkata
-runs_in: D:\GitHub\astitvsingh\multi-repo-projects\com.udawg
+runs_in: D:\GitHub\udawgorg\multi-repo-projects\com-udawg-workspace
 ---
 
 <!--

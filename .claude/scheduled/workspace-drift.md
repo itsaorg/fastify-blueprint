@@ -2,7 +2,7 @@
 name: udawg-workspace-drift
 schedule: "30 9 * * 1"
 timezone: Asia/Kolkata
-runs_in: D:\GitHub\astitvsingh\multi-repo-projects\com.udawg
+runs_in: D:\GitHub\udawgorg\multi-repo-projects\com-udawg-workspace
 ---
 
 <!--

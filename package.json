@@ -99,6 +99,7 @@
     "git:sync:base": "node .devenv/tools/git/sync-base.mjs",
     "git:upstream:set": "node .devenv/tools/git/upstream/set.mjs",
     "git:tag:verify": "node .devenv/tools/git/verify-tag.mjs",
+    "git:commit": "node .devenv/tools/git/commit.mjs",
     "node:setup": "node .devenv/tools/node/setup.mjs",
     "npm:setup": "node .devenv/tools/npm/setup.mjs",
     "gf:setup": "node .devenv/tools/git-flow/setup.mjs",
@@ -125,6 +126,9 @@
     "docker:smoke": "node .devenv/tools/docker/smoke/run.mjs",
     "gh:project:status": "node .devenv/tools/gh/project/status.mjs",
     "npm:deps:add": "node .devenv/tools/npm/deps/add.mjs",
+    "npm:deps:outdated": "node .devenv/tools/npm/deps/outdated.mjs",
+    "npm:deps:update": "node .devenv/tools/npm/deps/update.mjs",
+    "npm:deps:remove": "node .devenv/tools/npm/deps/remove.mjs",
     "gh:issue:create": "node .devenv/tools/gh/issue/create.mjs",
     "gh:issue:preview": "node .devenv/tools/gh/issue/preview.mjs",
     "gh:pr:edit": "node .devenv/tools/gh/pr/edit.mjs",
@@ -136,7 +140,9 @@
     "gh:pr:dependabot": "node .devenv/tools/gh/pr/dependabot.mjs",
     "gh:release:status": "node .devenv/tools/gh/release/status.mjs",
     "gh:run:logs": "node .devenv/tools/gh/run/logs.mjs",
-    "gh:run:rerun": "node .devenv/tools/gh/run/rerun.mjs"
+    "gh:run:rerun": "node .devenv/tools/gh/run/rerun.mjs",
+    "gh:tls:check": "node .devenv/tools/gh/tls/check.mjs",
+    "gh:cli:upgrade": "node .devenv/tools/gh/cli/upgrade.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
