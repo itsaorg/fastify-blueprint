@@ -149,7 +149,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.12",
     "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "^5.0.3",
     "eslint": "^10.16.0",
