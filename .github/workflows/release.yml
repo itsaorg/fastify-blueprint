@@ -2,10 +2,10 @@
 # 🚀 release — service image to ghcr.io + GitHub Release on version tags
 # =============================================================================
 # 📌 Purpose: on a `v*` tag, run `npm run check`, build the Dockerfile's
-#    `runner` stage and push ghcr.io/udawgorg/<repo>:<tag> and :latest, then
-#    create the GitHub Release with generated notes. A service is private and
-#    is never published to npm. The Swarm rollout stays a separate
-#    `npm run deploy:service` in com-udawg-infra.
+#    `runner` stage and push ghcr.io/<owner>/<repo>:<tag> and :latest, then
+#    create the GitHub Release with generated notes. The template itself also
+#    publishes its init CLI to npm; a service made from it has no cli/ folder,
+#    so that step is skipped there.
 # ▶️ Example trigger: `npm run git:tag:version -- --push` after a release merge.
 # =============================================================================
 
@@ -26,6 +26,8 @@ permissions:
   contents: write
   # 📦 packages: write — push to ghcr.io
   packages: write
+  # 🪪 id-token: npm trusted publishing (OIDC) for the template package
+  id-token: write
 
 # 🧩 jobs: named work units
 jobs:
@@ -38,9 +40,14 @@ jobs:
       - uses: actions/checkout@v7
       # 🧰 setup: Node from .nvmrc + npm clean-install
       - uses: ./.github/actions/setup
+      # 🏷️ IMAGE: ghcr.io wants a lowercase owner/repo
+      - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       # ✅ check: full CI gate
       - run: npm run check
       # 🔑 ghcr login with the workflow token
+      # 📦 npm: only the template (it ships cli/); services skip this
+      - if: ${{ hashFiles('cli/main.js') != '' }}
+        run: npm run npm:release
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -53,8 +60,8 @@ jobs:
           target: runner
           push: true
           tags: |
-            ghcr.io/udawgorg/${{ github.event.repository.name }}:${{ github.ref_name }}
-            ghcr.io/udawgorg/${{ github.event.repository.name }}:latest
+            ${{ env.IMAGE }}:${{ github.ref_name }}
+            ${{ env.IMAGE }}:latest
       # 📢 GitHub Release with generated notes
       - name: Create GitHub Release
         env:

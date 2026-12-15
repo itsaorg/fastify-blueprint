@@ -1,7 +1,7 @@
 /** ==============================================================
  * ⚡ Fastify service
  * ---------------------------------------------------------------
- * The service every UpDawg backend starts from: GET /health,
+ * The service every backend made from this blueprint starts as: GET /health,
  * GET /metrics (Prometheus), a WebSocket route on /ws, an
  * optional MongoDB client (set MONGO_URL with authSource=admin;
  * channel adapters leave it unset), and a Redis client.

@@ -1,5 +1,5 @@
-com-udawg-tpl-fastify
-UpDawg Fastify service template for auth, api and analytics.
+fastify-blueprint
+Fastify service blueprint with health, metrics, WebSocket, MongoDB and Redis.
 
 Copyright © 2026 Astitv Singh
 

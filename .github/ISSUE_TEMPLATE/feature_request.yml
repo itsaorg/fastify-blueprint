@@ -1,100 +1,92 @@
 # =============================================================================
-# ✨ Feature request — GitHub issue form for contract changes
+# ✨ Feature request — GitHub issue form
 # =============================================================================
-# 📌 Purpose: interactive form for public API or docs contract proposals.
-# ▶️ Example: a reporter fills Problem, Proposed change, and Acceptance criteria.
+# 📌 Purpose: the form on the New issue page. On submit, GitHub turns each
+#    field label into a Markdown heading in the issue body, so every label
+#    starts with its own emoji and the intro lists them as a table of contents.
+# ▶️ Example: the title becomes "✨ FR: add login".
+# ⚠️ Branch for this issue: feature/<issue>-<slug>, kebab-case, at most 50
+#    characters, without the title prefix (npm run gf:feature:start).
 # =============================================================================
 
 # 🏷️ name: chooser card title
-name: Feature request
+name: ✨ Feature request
 # 📄 description: one-line card subtitle
-description: Propose a contract change
-# 🏷️ title: default issue title; replace <slug> before submitting
-title: "✨ FEAT: <slug>"
+description: Propose a new feature or a contract change
+# 🏷️ title: default issue title; replace <summary> before submitting
+title: "✨ FR: <summary>"
 # 🏷️ labels: labels applied when the issue is opened
-labels: ["type:feature", "status:backlog"]
-# 🗂️ projects: adds the issue to the Master Roadmap board on creation
-projects: ["UdawgOrg/1"]
+labels: ["✨ Feature Request", "📥 Needs Triage"]
 # 📋 body: ordered form elements
 body:
-  # 📝 markdown: static intro, not a submitted field
+  # 📝 markdown: intro, table of contents and flow; not a submitted field
   - type: markdown
-    # ⚙️ attributes: element settings
     attributes:
-      # 📃 value: intro shown above the fields
       value: |
-        Propose a change to the public contracts in this repository.
-        This form applies the type:feature and status:backlog labels. See CONTRIBUTING.md for the label guide.
-        Breaking changes need an explicit call-out in Proposed change.
-  # 📝 textarea: the gap this change closes
+        ## ✨ Request a feature
+
+        Call out a breaking change in the proposed change.
+
+        ## 🗂️ Table Of Contents
+
+        - 🧩 Problem
+        - 💡 Proposed change
+        - ✅ Acceptance criteria
+        - 🔀 Alternatives considered (optional)
+        - 📎 Additional context (optional)
+
+        ## 🔁 From issue to merge
+
+        ```mermaid
+        flowchart LR
+            I["📝 ✨ Feature request issue"] --> T["🔎 Triage"]
+            T --> B["🌿 feature/&lt;issue&gt;-&lt;slug&gt;"]
+            B --> P["🔀 Pull request"]
+            P --> R["👀 Review + CI"]
+            R --> M["✅ Merge commit"]
+        ```
+  # 📝 textarea: problem
   - type: textarea
-    # 🆔 id: problem
     id: problem
     attributes:
-      # 🏷️ label: Problem
-      label: Problem
-      # 💬 description: current types, errors, or lifecycle
-      description: The gap in the current types, errors, or lifecycle that this change addresses.
-      # ✏️ placeholder: example gap
-      placeholder: Callers cannot express … without reaching past the public export.
+      label: "🧩 Problem"
+      description: "The gap this change closes."
+      placeholder: "Callers cannot … without …"
     validations:
-      # 🔒 required: reporter must fill this in
       required: true
-  # 📝 textarea: the requested API or docs change
+  # 📝 textarea: change
   - type: textarea
-    # 🆔 id: change
     id: change
     attributes:
-      # 🏷️ label: Proposed change
-      label: Proposed change
-      # 💬 description: name exports when possible
-      description: The API or docs change you want. Name new or changed exports when you can.
-      # ✏️ placeholder: example shape
-      placeholder: Add … to the package root export. Keep deep imports rejected.
+      label: "💡 Proposed change"
+      description: "What should change. Name new or changed exports, routes or scripts."
+      placeholder: "Add … to …"
     validations:
-      # 🔒 required: reporter must fill this in
       required: true
-  # 📝 textarea: how to know it is done
+  # 📝 textarea: acceptance
   - type: textarea
-    # 🆔 id: acceptance
     id: acceptance
     attributes:
-      # 🏷️ label: Acceptance criteria
-      label: Acceptance criteria
-      # 💬 description: tests, types, or docs that must pass
-      description: How we know the change is done. Tests, type checks, or docs that must pass.
-      # ✏️ placeholder: checklist the reporter can edit
+      label: "✅ Acceptance criteria"
+      description: "How we know it is done."
       placeholder: |
-        - [ ] `npm run check` stays green
-        - [ ] Consumer test covers …
+        - [ ] `npm run check` passes
+        - [ ] A test covers …
     validations:
-      # 🔒 required: reporter must fill this in
       required: true
-  # 📝 textarea: rejected options
+  # 📝 textarea: alternatives
   - type: textarea
-    # 🆔 id: alternatives
     id: alternatives
     attributes:
-      # 🏷️ label: Alternatives considered
-      label: Alternatives considered
-      # 💬 description: other shapes and why they lost
-      description: Other shapes you rejected, and why. Optional.
-      # ✏️ placeholder: example rejection
-      placeholder: Leaving this on the caller side fails because …
+      label: "🔀 Alternatives considered"
+      description: "Other options and why they lost."
     validations:
-      # 🔓 required: false allows an empty box
       required: false
-  # 📝 textarea: links and sketches
+  # 📝 textarea: context
   - type: textarea
-    # 🆔 id: context
     id: context
     attributes:
-      # 🏷️ label: Additional context
-      label: Additional context
-      # 💬 description: downstream repos or sketches
-      description: Links, a downstream repository, or sketches. Optional.
-      # ✏️ placeholder: empty hint
-      placeholder: …
+      label: "📎 Additional context"
+      description: "Links, sketches or related issues."
     validations:
-      # 🔓 required: false allows an empty box
       required: false

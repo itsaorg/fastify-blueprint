@@ -112,7 +112,9 @@ export function openDraftInEditor(filePath) {
  */
 export function summaryIsFilled(markdown) {
   const text = String(markdown ?? "");
-  const match = text.match(/^## Summary\s*\r?\n([\s\S]*?)(?=^## |(?![\s\S]))/m);
+  const match = text.match(
+    /^## (?:\p{Extended_Pictographic}\uFE0F?\s+)?Summary\s*\r?\n([\s\S]*?)(?=^## |(?![\s\S]))/mu,
+  );
   if (!match) {
     return false;
   }

@@ -1,6 +1,6 @@
 {
-  "name": "com-udawg-tpl-fastify",
-  "description": "UpDawg Fastify service template: /health, /metrics, MongoDB, Redis and a WebSocket route. Creates com-udawg-auth, com-udawg-api and com-udawg-analytics.",
+  "name": "@itsaorg/fastify-blueprint",
+  "description": "Fastify service blueprint: health, metrics, WebSocket, MongoDB and Redis, with the ts-blueprint toolchain and an init CLI",
   "version": "0.1.1",
   "author": {
     "name": "Astitv Singh",
@@ -11,14 +11,12 @@
     "url": "https://github.com/sponsors/astitvsingh"
   },
   "keywords": [
-    "udawg",
-    "tron",
+    "typescript",
     "fastify",
-    "websocket",
-    "mongodb",
-    "redis",
-    "prometheus",
-    "service-template"
+    "blueprint",
+    "template",
+    "service",
+    "docker"
   ],
   "license": "Apache-2.0",
   "type": "module",
@@ -27,15 +25,16 @@
   "types": "dist/server.d.ts",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/UdawgOrg/com-udawg-tpl-fastify.git"
+    "url": "git+https://github.com/itsaorg/fastify-blueprint.git"
   },
-  "bugs": "https://github.com/UdawgOrg/com-udawg-tpl-fastify/issues",
-  "homepage": "https://github.com/UdawgOrg/com-udawg-tpl-fastify#readme",
+  "bugs": "https://github.com/itsaorg/fastify-blueprint/issues",
+  "homepage": "https://github.com/itsaorg/fastify-blueprint#readme",
   "engines": {
     "node": ">=26.0.0 <27.0.0"
   },
   "packageManager": "npm@11.6.2",
   "files": [
+    "cli/",
     "dist/",
     "package.json",
     "CHANGELOG.md",
@@ -171,20 +170,20 @@
     "*.{ts,js,mjs,cjs,json,md,yml,yaml}": "prettier --config configs/.prettierrc.json --ignore-path configs/prettierignore --write",
     "*.ts": "eslint --config configs/eslint.config.js --fix"
   },
-  "private": true,
-  "githubProject": {
-    "owner": "UdawgOrg",
-    "number": 1,
-    "statusField": "Status",
-    "statuses": {
-      "start": "🏗️ In Progress"
-    }
-  },
   "dependencies": {
     "@fastify/websocket": "^11.3.8",
     "fastify": "^5.12.8",
     "ioredis": "^6.1.1",
     "mongodb": "^7.10.0",
     "prom-client": "^15.1.3"
+  },
+  "bin": {
+    "fastify-blueprint": "cli/main.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "blueprint": {
+    "private": true
   }
 }

@@ -3,7 +3,7 @@
 /** ==============================================================
  * 🐳 Docker smoke test
  * ---------------------------------------------------------------
- * Builds the multi-stage node:26-alpine image as udawg-smoke,
+ * Builds the multi-stage node:26-alpine image as blueprint-smoke,
  * runs it detached (visible in Docker Desktop), waits for
  * GET /health to answer { ok: true }, checks that GET /metrics
  * serves Prometheus text, then removes the container. The
@@ -40,7 +40,7 @@ import {
   sleep,
 } from "../../../lib/tool-lib.mjs";
 
-const NAME = "udawg-smoke";
+const NAME = "blueprint-smoke";
 const PORT = process.env.SMOKE_PORT ?? "4000";
 const BASE = `http://127.0.0.1:${PORT}`;
 const keep = forwardedArgs().includes("--keep");

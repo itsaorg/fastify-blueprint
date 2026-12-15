@@ -1,5 +1,5 @@
 {
-  "name": "com-udawg-tpl-fastify",
+  "name": "fastify-blueprint",
   "entryPoints": ["../src/index.ts"],
   "out": "../docs"
 }

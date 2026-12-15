@@ -8,7 +8,7 @@
  * and `gf:bugfix:start` call it with the `start` status, so the
  * card moves to In Progress as soon as the branch exists. The card
  * is added to the project first when it is missing. A GitHub
- * template repository (`com-udawg-tpl-*`) stays off the project, so
+ * template repository stays off the project, so
  * there it logs a skip.
  *
  * Soft-fails: a missing config, a missing `project` scope, or an
@@ -20,7 +20,7 @@
  *
  * package.json:
  *   "githubProject": {
- *     "owner": "UdawgOrg",
+ *     "owner": "my-org",
  *     "number": 1,
  *     "statusField": "Status",
  *     "statuses": { "start": "🏗️ In Progress" }
