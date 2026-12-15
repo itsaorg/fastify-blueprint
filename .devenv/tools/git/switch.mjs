@@ -10,7 +10,7 @@
  * the gf:*:start scripts.
  *
  * HOW TO RUN:
- *   npm run git:switch -- feature/4-bootstrap-udawgorg-config
+ *   npm run git:switch -- feature/4-bootstrap-config
  *   node .devenv/tools/git/switch.mjs develop
  *
  * ---------------------------------------------------------------

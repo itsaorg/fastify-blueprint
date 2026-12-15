@@ -19,7 +19,8 @@ import * as api from "../../src/index.js";
 
 const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as {
   main: string;
-  private: boolean;
+  private?: boolean;
+  blueprint?: { private?: boolean };
   exports: Record<string, unknown>;
   scripts: Record<string, string>;
 };
@@ -30,10 +31,13 @@ describe("public API", () => {
     expect(typeof api.buildServer).toBe("function");
   });
 
-  it("starts from dist/server.js and stays private", () => {
+  it("starts from dist/server.js and makes services private", () => {
     expect(pkg.main).toBe("dist/server.js");
     expect(Object.keys(pkg.exports)).toEqual(["."]);
-    expect(pkg.private).toBe(true);
+    // The template itself publishes the init CLI; projects it creates are private.
+    // The template publishes the init CLI and marks the projects it creates as
+    // private; a project created from it is private itself.
+    expect(pkg.private === true || pkg.blueprint?.private === true).toBe(true);
     expect(pkg.scripts.start).toBe("node dist/server.js");
   });
 });

@@ -44,5 +44,5 @@ export default tseslint.config(
       },
     },
   },
-  { ignores: ["dist/**", "coverage/**", "docs/**", "node_modules/**"] },
+  { ignores: ["cli/**", "dist/**", "coverage/**", "docs/**", "node_modules/**"] },
 );

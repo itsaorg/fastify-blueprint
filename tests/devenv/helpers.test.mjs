@@ -98,9 +98,30 @@ describe("git-flow issue gate helpers", () => {
     expect(parseIssueSlug("1.2.0")).toBe(null);
   });
 
+  it("refuses slugs that are not kebab-case or longer than 50 characters", () => {
+    expect(parseIssueSlug("42-Add_Login")).toBe(null);
+    expect(parseIssueSlug("42-add--login")).toBe(null);
+    expect(parseIssueSlug("42-add-login-")).toBe(null);
+    expect(parseIssueSlug("042-add-login")).toBe(null);
+    expect(parseIssueSlug(`7-${"a".repeat(50)}`)).toEqual({ number: "7", slug: "a".repeat(50) });
+    expect(parseIssueSlug(`7-${"a".repeat(51)}`)).toBe(null);
+  });
+
   it("slugifies issue titles", () => {
-    expect(slugifyIssueTitle("✨ FEAT: Add login")).toBe("feat-add-login");
+    expect(slugifyIssueTitle("✨ FEAT: Add login")).toBe("add-login");
+    expect(slugifyIssueTitle("✨ FR: Add login")).toBe("add-login");
+    expect(slugifyIssueTitle("🐞 BUG: Crash on émoji ✨ input")).toBe("crash-on-emoji-input");
+    expect(slugifyIssueTitle("🛡️ SEC: harden headers")).toBe("harden-headers");
     expect(slugifyIssueTitle("")).toBe("issue");
+  });
+
+  it("cuts long slugs at a word boundary within 50 characters", () => {
+    const slug = slugifyIssueTitle(
+      "✨ FR: uniform issue and pull request templates with a strict branch slug rule",
+    );
+    expect(slug.length).toBeLessThanOrEqual(50);
+    expect(slug).toBe("uniform-issue-and-pull-request-templates-with-a");
+    expect(parseIssueSlug(`90-${slug}`)).not.toBe(null);
   });
 
   it("parses issue form YAML and seeds a draft", () => {
@@ -143,6 +164,10 @@ describe("git-flow edit-draft helpers", () => {
     ).toBe(true);
   });
 
+  it("reads an emoji Summary heading from the uniform template", () => {
+    expect(summaryIsFilled("## 📝 Summary\n\nShip the forms.\n\n## 🔗 Linked issues\n")).toBe(true);
+    expect(summaryIsFilled("## 📝 Summary\n\n<!-- Why -->\n\n## 🔗 Linked issues\n")).toBe(false);
+  });
   it("injects Closes #N into the template line", () => {
     expect(injectClosesIssue("Closes #\n", "42")).toBe("Closes #42\n");
     expect(injectClosesIssue("Closes #\n", null)).toBe("Closes #\n");

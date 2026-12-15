@@ -1,5 +1,5 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>com-udawg-tpl-fastify</title><meta name="description" content="Documentation for com-udawg-tpl-fastify"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
-<div class="tsd-toolbar-contents container"><a href="index.html" class="title">com-udawg-tpl-fastify</a>
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>fastify-blueprint</title><meta name="description" content="Documentation for fastify-blueprint"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="index.html" class="title">fastify-blueprint</a>
 <div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
 <ul role="listbox" id="tsd-search-results"></ul>
 <div id="tsd-search-status" aria-live="polite" aria-atomic="true">
@@ -7,22 +7,21 @@
 <div class="container container-main">
 <div class="col-content">
 <div class="tsd-page-title">
-<h1>com-udawg-tpl-fastify</h1></div>
+<h1>fastify-blueprint</h1></div>
 <div class="tsd-panel tsd-typography"><!--
  Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
  SPDX-License-Identifier: Apache-2.0
 -->
-<h1 id="⚡-updawg-fastify-service-template-" class="tsd-anchor-link">⚡ UpDawg Fastify Service Template (<code>com-udawg-tpl-fastify</code>)<a href="#⚡-updawg-fastify-service-template-" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
-<p>This is the GitHub template I use to create <code>com-udawg-auth</code>, <code>com-udawg-api</code>, and <code>com-udawg-analytics</code>. <code>com-udawg-tpl-bot-telegram</code> is cloned from it too. It is derived from <a href="https://github.com/itsaorg/ts-blueprint"><code>itsaorg/ts-blueprint</code></a> and keeps its <code>.devenv</code>, Husky, Changesets, Git Flow scripts and <code>npm run check</code>.</p>
-<p>The file contents follow <code>TEMPLATES.md</code> §5 in <code>com-udawg-infra</code>. I read the infra docs in the order its <code>README.md</code> gives before I change a service.</p>
+<h1 id="⚡-fastify-service-blueprint-" class="tsd-anchor-link">⚡ Fastify Service Blueprint (<code>@itsaorg/fastify-blueprint</code>)<a href="#⚡-fastify-service-blueprint-" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>A GitHub template and an <code>npx</code> init CLI for a TypeScript Fastify service. It is derived from <a href="https://github.com/itsaorg/ts-blueprint"><code>itsaorg/ts-blueprint</code></a> and keeps its <code>.devenv</code> scripts, Husky, Changesets, Git Flow and <code>npm run check</code>. It adds <code>/health</code>, <code>/metrics</code>, a WebSocket route, optional MongoDB and Redis clients, and a two-stage Docker image.</p>
 <hr>
 <h2 id="📑-table-of-contents" class="tsd-anchor-link">📑 Table of Contents<a href="#📑-table-of-contents" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <ul>
-<li><a href="#-updawg-fastify-service-template-com-udawg-tpl-fastify">⚡ UpDawg Fastify Service Template (<code>com-udawg-tpl-fastify</code>)</a>
+<li><a href="#-fastify-service-blueprint-itsaorgfastify-blueprint">⚡ Fastify Service Blueprint (<code>@itsaorg/fastify-blueprint</code>)</a>
 <ul>
 <li><a href="#-table-of-contents">📑 Table of Contents</a></li>
-<li><a href="#-1-where-the-template-sits">🌳 1. Where the Template Sits</a></li>
-<li><a href="#%EF%B8%8F-2-where-its-services-run">🗺️ 2. Where Its Services Run</a></li>
+<li><a href="#-1-quick-start-with-the-init-cli">🚀 1. Quick Start With the Init CLI</a></li>
+<li><a href="#-2-where-the-blueprint-sits">🌳 2. Where the Blueprint Sits</a></li>
 <li><a href="#-3-what-the-service-has">🧱 3. What the Service Has</a></li>
 <li><a href="#-4-clients-and-lifecycle">🔌 4. Clients and Lifecycle</a></li>
 <li><a href="#-5-rules-every-service-keeps">🔒 5. Rules Every Service Keeps</a></li>
@@ -38,96 +37,79 @@
 </li>
 </ul>
 <hr>
-<h2 id="🌳-1-where-the-template-sits" class="tsd-anchor-link">🌳 1. Where the Template Sits<a href="#🌳-1-where-the-template-sits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>Every UpDawg backend starts here. The blueprint gives the tooling, this template adds the service, and each service repo adds its own routes and database.</p>
+<h2 id="🚀-1-quick-start-with-the-init-cli" class="tsd-anchor-link">🚀 1. Quick Start With the Init CLI<a href="#🚀-1-quick-start-with-the-init-cli" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<pre><code class="bash"><span class="hl-0">npx</span><span class="hl-1"> </span><span class="hl-2">@itsaorg/fastify-blueprint</span><span class="hl-1"> </span><span class="hl-2">my-service</span>
+</code><button type="button">Copy</button></pre>
+
+<p>The CLI asks for the name, description, author and GitHub repository, then downloads this template at the tag that matches the CLI's version. It copies the files, sets the identity in <code>package.json</code>, <code>NOTICE</code> and <code>CITATION.cff</code>, starts a git repository on <code>develop</code>, and runs <code>npm run setup</code>. A service made from it is private: its <code>package.json</code> gets <code>&quot;private&quot;: true</code>, and its release is a container image, not an npm package.</p>
+<p>Running it again in the same folder is safe. Files that already match are left alone, files you changed are kept, and <code>--force</code> overwrites them.</p>
 <pre><code class="mermaid">flowchart LR
-    BP["📦 itsaorg/ts-blueprint<br/>.devenv · Husky · Changesets · Git Flow"]:::blueprint
-    TPL["⚡ com-udawg-tpl-fastify<br/>health · metrics · ws · Mongo · Redis"]:::template
-    BOT["🤖 com-udawg-tpl-bot-telegram<br/>grammY adapter, no database"]:::template
-    AUTH["🔐 com-udawg-auth<br/>:4000 · db auth"]:::service
-    API["⚙️ com-udawg-api<br/>:4001 · db platform"]:::service
-    ANA["📈 com-udawg-analytics<br/>:4003 · db analytics"]:::service
-    TG["💬 com-udawg-telegram-bot<br/>:4002 · Redis only"]:::service
+    A["🧑 npx @itsaorg/fastify-blueprint my-service"]:::step --> B["❓ name · description · author · repo"]:::step
+    B --> C["⬇️ git clone --depth 1 v&lt;version&gt;"]:::step --> D["📄 copy files · set identity"]:::step
+    D --> E["🌿 git init · main → develop"]:::step --> F["🧰 npm run setup"]:::step --> G["✅ npm run check"]:::done
 
-    BP --> TPL
-    TPL --> AUTH
-    TPL --> API
-    TPL --> ANA
-    TPL --> BOT
-    BOT --> TG
-
-    classDef blueprint fill:#ede9fe,stroke:#7c3aed,color:#3b0764
-    classDef template fill:#fef3c7,stroke:#d97706,color:#78350f
-    classDef service fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef step fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d
 </code><button type="button">Copy</button></pre>
 
 <table>
 <thead>
 <tr>
-<th style="text-align:left">Repo</th>
-<th style="text-align:left">Port</th>
-<th style="text-align:left">Database</th>
-<th style="text-align:left">Writes</th>
+<th style="text-align:left">Flag</th>
+<th style="text-align:left">What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align:left"><code>com-udawg-auth</code></td>
-<td style="text-align:left"><code>4000</code></td>
-<td style="text-align:left"><code>auth</code></td>
-<td style="text-align:left"><code>users</code>, <code>identityLinks</code>, <code>sessions</code></td>
+<td style="text-align:left"><code>-y</code>, <code>--yes</code></td>
+<td style="text-align:left">Takes the defaults and fails instead of asking.</td>
 </tr>
 <tr>
-<td style="text-align:left"><code>com-udawg-api</code></td>
-<td style="text-align:left"><code>4001</code></td>
-<td style="text-align:left"><code>platform</code></td>
-<td style="text-align:left">platform data; reads <code>legacy</code> and <code>auth</code></td>
+<td style="text-align:left"><code>--name</code>, <code>--description</code></td>
+<td style="text-align:left">Sets the package name and description.</td>
 </tr>
 <tr>
-<td style="text-align:left"><code>com-udawg-telegram-bot</code></td>
-<td style="text-align:left"><code>4002</code></td>
-<td style="text-align:left">none</td>
-<td style="text-align:left">Redis dialog keys only</td>
+<td style="text-align:left"><code>--author</code>, <code>--repo &lt;o/r&gt;</code></td>
+<td style="text-align:left">Sets the author and the GitHub repository.</td>
 </tr>
 <tr>
-<td style="text-align:left"><code>com-udawg-analytics</code></td>
-<td style="text-align:left"><code>4003</code></td>
-<td style="text-align:left"><code>analytics</code></td>
-<td style="text-align:left">sessions, pageviews, events, daily totals</td>
+<td style="text-align:left"><code>--force</code></td>
+<td style="text-align:left">Overwrites files you changed.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--dry-run</code></td>
+<td style="text-align:left">Reports what it would do and writes nothing.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--no-git</code>, <code>--no-install</code></td>
+<td style="text-align:left">Skips <code>git init</code> or <code>npm run setup</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--ref &lt;tag&gt;</code>, <code>--source &lt;dir&gt;</code></td>
+<td style="text-align:left">Uses another tag, or a local copy of the template.</td>
 </tr>
 </tbody>
 </table>
-<h2 id="🗺️-2-where-its-services-run" class="tsd-anchor-link">🗺️ 2. Where Its Services Run<a href="#🗺️-2-where-its-services-run" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>Services from this template run as Docker Swarm services. Auth, the API and the Telegram adapter run on the core droplet; analytics runs on the monitor droplet. MongoDB and Redis live on the data droplet, and Cloudflare sits in front of NGINX on the edge droplet.</p>
-<pre><code class="mermaid">flowchart TB
-    CF["☁️ Cloudflare WAF · Zero Trust"]:::edge
-    subgraph EDGE["com-udawg-edge-vps-1"]
-        NGX["🌐 NGINX"]:::edge
-    end
-    subgraph CORE["com-udawg-core-vps-1 · Swarm manager"]
-        AUTH["🔐 auth :4000"]:::service
-        API["⚙️ api :4001"]:::service
-        TG["💬 telegram-bot :4002"]:::service
-    end
-    subgraph MON["com-udawg-monitor-vps-1"]
-        ANA["📈 analytics :4003"]:::service
-        PROM["📊 Prometheus"]:::monitor
-    end
-    subgraph DATA["com-udawg-data-vps-1"]
-        MDB[("🍃 mongo:7 --auth<br/>auth · platform · analytics · legacy")]:::data
-        RDS[("🟥 redis:7-alpine")]:::data
-    end
+<p>The CLI in <code>cli/</code> is compiled from <code>ts-blueprint</code>'s <code>src/cli</code> with <code>npm run cli:export</code> there. It is not edited in this repository.</p>
+<h2 id="🌳-2-where-the-blueprint-sits" class="tsd-anchor-link">🌳 2. Where the Blueprint Sits<a href="#🌳-2-where-the-blueprint-sits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The blueprint gives the tooling, this template adds the service, and each service repository adds its own routes and database.</p>
+<pre><code class="mermaid">flowchart LR
+    BP["📦 itsaorg/ts-blueprint<br/>.devenv · Husky · Changesets · Git Flow · init CLI"]:::blueprint
+    TPL["⚡ itsaorg/fastify-blueprint<br/>health · metrics · ws · Mongo · Redis"]:::template
+    BOT["🤖 itsaorg/telegram-bot-blueprint<br/>grammY adapter, no database"]:::template
+    S1["🔐 your auth service"]:::service
+    S2["⚙️ your API service"]:::service
+    S3["💬 your bot"]:::service
 
-    CF --> NGX
-    NGX --> AUTH & API & TG & ANA
-    AUTH & API & ANA --> MDB
-    AUTH & API & TG & ANA --> RDS
-    PROM -. "GET /metrics" .-> AUTH & API & TG & ANA
+    BP --> TPL
+    TPL --> S1
+    TPL --> S2
+    TPL --> BOT
+    BOT --> S3
 
-    classDef edge fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef blueprint fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef template fill:#fef3c7,stroke:#d97706,color:#78350f
     classDef service fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef monitor fill:#fce7f3,stroke:#db2777,color:#831843
-    classDef data fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
 </code><button type="button">Copy</button></pre>
 
 <h2 id="🧱-3-what-the-service-has" class="tsd-anchor-link">🧱 3. What the Service Has<a href="#🧱-3-what-the-service-has" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -198,10 +180,10 @@
 <pre><code class="mermaid">flowchart LR
     R(("🔒 Service rules")):::core
     R --> A["💰 Amounts are bigint in code,<br/>decimal strings in JSON and MongoDB"]:::money
-    R --> K["🗝️ No signing key on the server.<br/>Unsigned transactions via @udawgorg/contracts"]:::key
+    R --> K["🗝️ No signing key on the server.<br/>Wallet actions are built unsigned"]:::key
     R --> DB["🍃 Each service writes only<br/>its own database"]:::data
     R --> H["🩺 /health and /metrics<br/>stay on every service"]:::ops
-    R --> N["🙈 analytics stores no IP<br/>and sets no cookie"]:::privacy
+    R --> N["🙈 Store no client IP<br/>unless the service needs it"]:::privacy
 
     classDef core fill:#1e293b,stroke:#0f172a,color:#f8fafc
     classDef money fill:#fef9c3,stroke:#ca8a04,color:#713f12
@@ -212,13 +194,14 @@
 </code><button type="button">Copy</button></pre>
 
 <ul>
-<li>A route that returns an amount never returns a JavaScript <code>number</code>. UDAWG raw balances reach about 2.4 × 10²⁶, past what a <code>number</code> holds exactly.</li>
-<li>The platform is non-custodial (D2). Wallet actions are built unsigned and signed in the user's wallet.</li>
+<li>A route that returns a token amount never returns a JavaScript <code>number</code>. Raw token balances can pass what a <code>number</code> holds exactly (2⁵³), so amounts are <code>bigint</code> in code and decimal strings on the wire.</li>
+<li>A service that talks to a chain holds no signing key. Wallet actions are built unsigned and signed in the user's wallet.</li>
 </ul>
 <h2 id="🌱-6-creating-a-service-from-it" class="tsd-anchor-link">🌱 6. Creating a Service From It<a href="#🌱-6-creating-a-service-from-it" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The init CLI (§1) does all of this. To do it by hand instead:</p>
 <pre><code class="mermaid">flowchart TD
-    A["1️⃣ Use this template<br/>owner UdawgOrg · com-udawg-&lt;service&gt; · private"]:::step --> B["2️⃣ Clone into com.udawg/<br/>npm run setup"]:::step
-    B --> C["3️⃣ Rename: package.json, CITATION.cff,<br/>NOTICE, .claude/CLAUDE.md section"]:::step
+    A["1️⃣ Use this template<br/>new repository, private"]:::step --> B["2️⃣ Clone it<br/>npm run setup"]:::step
+    B --> C["3️⃣ Rename: package.json, CITATION.cff,<br/>NOTICE; private: true, drop bin and cli/"]:::step
     C --> D["4️⃣ Set the port in PORT,<br/>Dockerfile EXPOSE and HEALTHCHECK"]:::step
     D --> E["5️⃣ Point MONGO_URL at the service's<br/>own database, or leave it unset"]:::step
     E --> F["✅ npm run check · npm run docker:smoke"]:::done
@@ -228,11 +211,11 @@
 </code><button type="button">Copy</button></pre>
 
 <ol>
-<li>On GitHub, <strong>Use this template</strong> → owner <code>UdawgOrg</code>, name <code>com-udawg-&lt;service&gt;</code>, private. <code>main</code> holds the latest release.</li>
-<li>Clone it into <code>com.udawg/</code>, then <code>npm run setup</code>.</li>
-<li>Set <code>name</code>, <code>description</code>, <code>repository</code>, <code>bugs</code> and <code>homepage</code> in <code>package.json</code>, the title in <code>.github/CITATION.cff</code> and <code>NOTICE</code>, and the <code>## 🎯 This Repository</code> section in <code>.claude/CLAUDE.md</code>.</li>
-<li>Set the port the service owns (<code>auth</code> 4000, <code>api</code> 4001, <code>telegram-bot</code> 4002, <code>analytics</code> 4003) in <code>PORT</code> and in the Dockerfile <code>EXPOSE</code> and <code>HEALTHCHECK</code>.</li>
-<li>Each service writes only its own database: <code>auth</code> → <code>auth</code>, <code>api</code> → <code>platform</code>, <code>analytics</code> → <code>analytics</code>.</li>
+<li>On GitHub, <strong>Use this template</strong> and create a private repository. <code>main</code> holds the latest release.</li>
+<li>Clone it, then <code>npm run setup</code>.</li>
+<li>Set <code>name</code>, <code>description</code>, <code>repository</code>, <code>bugs</code> and <code>homepage</code> in <code>package.json</code>, and the title in <code>.github/CITATION.cff</code> and <code>NOTICE</code>. Set <code>&quot;private&quot;: true</code>, and remove <code>bin</code>, <code>publishConfig</code>, <code>blueprint</code> and the <code>cli/</code> folder.</li>
+<li>Set the port the service owns in <code>PORT</code> and in the Dockerfile <code>EXPOSE</code> and <code>HEALTHCHECK</code>.</li>
+<li>Give each service its own database user and database.</li>
 </ol>
 <h2 id="⚙️-7-environment" class="tsd-anchor-link">⚙️ 7. Environment<a href="#⚙️-7-environment" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <table>
@@ -257,7 +240,7 @@
 <tr>
 <td style="text-align:left"><code>REDIS_URL</code></td>
 <td style="text-align:left"><code>redis://127.0.0.1:6379</code></td>
-<td style="text-align:left">Redis on <code>com-udawg-data-vps-1</code> in production.</td>
+<td style="text-align:left">The Redis server.</td>
 </tr>
 </tbody>
 </table>
@@ -294,7 +277,7 @@
 </tr>
 <tr>
 <td style="text-align:left"><code>npm run docker:smoke</code></td>
-<td style="text-align:left">Builds the image, runs it as <code>udawg-smoke</code>, checks <code>/health</code> and <code>/metrics</code>, and removes it. <code>-- --keep</code> leaves it up.</td>
+<td style="text-align:left">Builds the image, runs it as <code>blueprint-smoke</code>, checks <code>/health</code> and <code>/metrics</code>, and removes it. <code>-- --keep</code> leaves it up.</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>npm run npm:deps:add -- &lt;pkg...&gt;</code></td>
@@ -302,7 +285,19 @@
 </tr>
 <tr>
 <td style="text-align:left"><code>npm run gh:project:status -- &lt;n&gt; &lt;column&gt;</code></td>
-<td style="text-align:left">Moves an issue card on the UpDawg roadmap board. <code>gf:feature:start</code> and <code>gf:bugfix:start</code> call it.</td>
+<td style="text-align:left">Moves an issue card on the board in <code>githubProject</code>. <code>gf:feature:start</code> and <code>gf:bugfix:start</code> call it.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>npm run gh:run:watch -- &lt;workflow&gt; [ref]</code></td>
+<td style="text-align:left">Follows the newest run of a workflow, such as <code>release.yml</code> for a tag, and fails when the run fails.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>npm run gh:pr:checks -- &lt;n&gt; [--watch]</code></td>
+<td style="text-align:left">Shows a pull request's checks; <code>--watch</code> waits for them.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>npm run gh:issue:create</code>, <code>gh:pr:edit</code>, <code>gh:comment:create</code></td>
+<td style="text-align:left">Issue, pull request and comment helpers, so the GitHub CLI is never typed by hand.</td>
 </tr>
 </tbody>
 </table>
@@ -328,6 +323,7 @@
       changeset:add
       changeset:version
       git:tag:version
+      gh:run:watch
 </code><button type="button">Copy</button></pre>
 
 <p><code>npm run check</code> is the gate CI runs, and it stops at the first failure:</p>
@@ -367,25 +363,24 @@
     classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
 </code><button type="button">Copy</button></pre>
 
-<p>CI and release run in this repo for now. They move to the <code>reusable-ci.yml</code> and <code>reusable-release.yml</code> workflows in <code>com-udawg-infra</code> once those exist.</p>
 <h2 id="🚀-11-release" class="tsd-anchor-link">🚀 11. Release<a href="#🚀-11-release" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>A service is private and is never published to npm. Its release is a container image. On a <code>v*</code> tag, <code>.github/workflows/release.yml</code> runs <code>npm run check</code>, pushes the <code>runner</code> stage to <code>ghcr.io/udawgorg/&lt;repo&gt;:&lt;tag&gt;</code> and <code>:latest</code>, and creates the GitHub Release with generated notes. The Swarm rollout stays a separate, deliberate step in <code>com-udawg-infra</code>.</p>
+<p>A service's release is a container image. On a <code>v*</code> tag, <code>.github/workflows/release.yml</code> runs <code>npm run check</code>, pushes the <code>runner</code> stage to <code>ghcr.io/&lt;owner&gt;/&lt;repo&gt;:&lt;tag&gt;</code> and <code>:latest</code>, and creates the GitHub Release with generated notes. Rolling it out to servers stays a separate, deliberate step.</p>
+<p>This template repository also publishes <code>@itsaorg/fastify-blueprint</code> (the init CLI) to npm in the same run. That step runs only when <code>cli/main.js</code> exists, so a service made from the template skips it.</p>
 <pre><code class="mermaid">sequenceDiagram
     autonumber
-    actor Me as 🧑‍💻 @astitvsingh
+    actor Me as 🧑‍💻 maintainer
     participant GH as 🐙 GitHub
     participant WF as 🚀 release.yml
-    participant GHCR as 📦 ghcr.io/udawgorg
-    participant SW as 🐳 Swarm (infra)
+    participant NPM as 📦 npm
+    participant GHCR as 🐳 ghcr.io
 
     Me->>GH: npm run git:tag:version -- --push (v0.1.0 on main)
     GH->>WF: push tag v0.1.0
     WF->>WF: npm clean-install · npm run check
-    WF->>GHCR: docker/login-action (GITHUB_TOKEN, packages: write)
+    WF->>NPM: npm run npm:release (template only, cli/ present)
     WF->>GHCR: build-push runner → :v0.1.0 and :latest
-    WF->>GH: gh release create v0.1.0 --generate-notes
-    Me->>SW: npm run deploy:service -- <service> v0.1.0
-    SW->>GHCR: pull :v0.1.0 · rolling update · /health gate
+    WF->>GH: create GitHub Release v0.1.0 with generated notes
+    Me->>WF: npm run gh:run:watch -- release.yml v0.1.0
 </code><button type="button">Copy</button></pre>
 
 <p>What the release depends on:</p>
@@ -414,16 +409,16 @@
 <td style="text-align:left">Granted in <code>release.yml</code>; the image is linked to this repo</td>
 </tr>
 <tr>
+<td style="text-align:left"><code>id-token: write</code></td>
+<td style="text-align:left">npm trusted publishing for the template package (<code>npm run npm:trust</code>)</td>
+</tr>
+<tr>
 <td style="text-align:left"><code>contents: write</code></td>
 <td style="text-align:left">Granted in <code>release.yml</code>, for the GitHub Release</td>
 </tr>
 <tr>
 <td style="text-align:left">The <code>runner</code> stage</td>
 <td style="text-align:left">The Dockerfile in this repo</td>
-</tr>
-<tr>
-<td style="text-align:left">The rollout</td>
-<td style="text-align:left"><code>npm run deploy:service</code> in <code>com-udawg-infra</code>, not in this workflow</td>
 </tr>
 </tbody>
 </table>
@@ -452,11 +447,12 @@
     merge main id: "back-merge"
 </code><button type="button">Copy</button></pre>
 
-<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:feature:start</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> &lt;</span><span class="hl-2">issu</span><span class="hl-1">e&gt;</span><span class="hl-2">-</span><span class="hl-1">&lt;</span><span class="hl-2">slu</span><span class="hl-1">g&gt;      </span><span class="hl-4"># branch off develop, card → 🏗️ In Progress</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">changeset:add</span><span class="hl-1">                           </span><span class="hl-4"># skip only for docs and chores</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:feature:publish</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> </span><span class="hl-3">--body-file</span><span class="hl-1"> </span><span class="hl-2">.git/pr-body.md</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:feature:finish</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> </span><span class="hl-3">--allow-unapproved</span><span class="hl-1"> </span><span class="hl-3">--pr</span><span class="hl-1"> &lt;n&gt; </span><span class="hl-3">--merge</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:release:start</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> &lt;</span><span class="hl-2">x.y.</span><span class="hl-1">z&gt;             </span><span class="hl-4"># then npm run changeset:version</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:release:publish</span><span class="hl-1">                      </span><span class="hl-4"># PR into main</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:release:finish</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> </span><span class="hl-3">--allow-unapproved</span><span class="hl-1"> </span><span class="hl-4"># after the PR merges</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">git:tag:version</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> </span><span class="hl-3">--push</span><span class="hl-1">               </span><span class="hl-4"># triggers release.yml</span>
+<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:feature:start</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> &lt;</span><span class="hl-2">issu</span><span class="hl-1">e&gt;</span><span class="hl-2">-</span><span class="hl-1">&lt;</span><span class="hl-2">slu</span><span class="hl-1">g&gt;      </span><span class="hl-4"># branch off develop, card → 🏗️ In Progress</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">changeset:add</span><span class="hl-1">                           </span><span class="hl-4"># skip only for docs and chores</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:feature:publish</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> </span><span class="hl-3">--body-file</span><span class="hl-1"> </span><span class="hl-2">.git/pr-body.md</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:feature:finish</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> </span><span class="hl-3">--allow-unapproved</span><span class="hl-1"> </span><span class="hl-3">--pr</span><span class="hl-1"> &lt;n&gt; </span><span class="hl-3">--merge</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:release:start</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> &lt;</span><span class="hl-2">x.y.</span><span class="hl-1">z&gt;             </span><span class="hl-4"># then npm run changeset:version</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:release:publish</span><span class="hl-1">                      </span><span class="hl-4"># PR into main</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gf:release:finish</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> </span><span class="hl-3">--allow-unapproved</span><span class="hl-1"> </span><span class="hl-4"># after the PR merges</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">git:tag:version</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> </span><span class="hl-3">--push</span><span class="hl-1">               </span><span class="hl-4"># triggers release.yml</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">gh:run:watch</span><span class="hl-1"> </span><span class="hl-3">--</span><span class="hl-1"> </span><span class="hl-2">release.yml</span><span class="hl-1"> </span><span class="hl-2">v</span><span class="hl-1">&lt;</span><span class="hl-2">x.y.</span><span class="hl-1">z&gt;    </span><span class="hl-4"># follow the release run</span>
 </code><button type="button">Copy</button></pre>
 
 <h2 id="📁-13-layout" class="tsd-anchor-link">📁 13. Layout<a href="#📁-13-layout" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<pre><code class="text">src/
+<pre><code class="text">cli/                           # the init CLI, exported from ts-blueprint (do not edit)
+src/
   server.ts                    # buildServer(): /health, /metrics, /ws, MongoDB, Redis; the process entry
   index.ts                     # re-exports buildServer
 tests/
@@ -488,11 +484,11 @@ Dockerfile                     # build → runner, node:26-alpine
 <div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
 <details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
 <h3>On This Page</h3></summary>
-<div class="tsd-accordion-details"><a href="#⚡-updawg-fastify-service-template-"><span>⚡ <wbr/>Up<wbr/>Dawg <wbr/>Fastify <wbr/>Service <wbr/>Template ()</span></a>
+<div class="tsd-accordion-details"><a href="#⚡-fastify-service-blueprint-"><span>⚡ <wbr/>Fastify <wbr/>Service <wbr/>Blueprint ()</span></a>
 <ul>
 <li><a href="#📑-table-of-contents"><span>📑 <wbr/>Table of <wbr/>Contents</span></a></li>
-<li><a href="#🌳-1-where-the-template-sits"><span>🌳 1. <wbr/>Where the <wbr/>Template <wbr/>Sits</span></a></li>
-<li><a href="#🗺️-2-where-its-services-run"><span>🗺️ 2. <wbr/>Where <wbr/>Its <wbr/>Services <wbr/>Run</span></a></li>
+<li><a href="#🚀-1-quick-start-with-the-init-cli"><span>🚀 1. <wbr/>Quick <wbr/>Start <wbr/>With the <wbr/>Init <wbr/>CLI</span></a></li>
+<li><a href="#🌳-2-where-the-blueprint-sits"><span>🌳 2. <wbr/>Where the <wbr/>Blueprint <wbr/>Sits</span></a></li>
 <li><a href="#🧱-3-what-the-service-has"><span>🧱 3. <wbr/>What the <wbr/>Service <wbr/>Has</span></a></li>
 <li><a href="#🔌-4-clients-and-lifecycle"><span>🔌 4. <wbr/>Clients and <wbr/>Lifecycle</span></a></li>
 <li><a href="#🔒-5-rules-every-service-keeps"><span>🔒 5. <wbr/>Rules <wbr/>Every <wbr/>Service <wbr/>Keeps</span></a></li>
@@ -505,7 +501,7 @@ Dockerfile                     # build → runner, node:26-alpine
 <li><a href="#🌿-12-git-flow"><span>🌿 12. <wbr/>Git <wbr/>Flow</span></a></li>
 <li><a href="#📁-13-layout"><span>📁 13. <wbr/>Layout</span></a></li></ul></div></details></div>
 <div class="site-menu">
-<nav class="tsd-navigation"><a href="modules.html">com-udawg-tpl-fastify</a>
+<nav class="tsd-navigation"><a href="modules.html">fastify-blueprint</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div><footer>
 <p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>

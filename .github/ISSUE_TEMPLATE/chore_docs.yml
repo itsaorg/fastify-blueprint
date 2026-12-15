@@ -1,88 +1,81 @@
 # =============================================================================
-# 🧹 Chore or docs — GitHub issue form for maintenance
+# 🧹 Chore or docs — GitHub issue form
 # =============================================================================
-# 📌 Purpose: tooling, docs, or maintenance that does not change public contracts.
-# ▶️ Example: a reporter fills Change and Motivation, then submits.
+# 📌 Purpose: the form on the New issue page. On submit, GitHub turns each
+#    field label into a Markdown heading in the issue body, so every label
+#    starts with its own emoji and the intro lists them as a table of contents.
+# ▶️ Example: the title becomes "🧹 CHORE: add login".
+# ⚠️ Branch for this issue: feature/<issue>-<slug>, kebab-case, at most 50
+#    characters, without the title prefix (npm run gf:feature:start).
 # =============================================================================
 
 # 🏷️ name: chooser card title
-name: Chore or docs
+name: 🧹 Chore or docs
 # 📄 description: one-line card subtitle
-description: Tooling, docs, or maintenance
-# 🏷️ title: default issue title; replace <slug> before submitting
-title: "🧹 CHORE: <slug>"
+description: Maintenance, tooling, dependency or documentation work
+# 🏷️ title: default issue title; replace <summary> before submitting
+title: "🧹 CHORE: <summary>"
 # 🏷️ labels: labels applied when the issue is opened
-labels: ["🧹 Chore"]
-# 🗂️ projects: adds the issue to the Master Roadmap board on creation
-projects: ["UdawgOrg/1"]
+labels: ["🧹 Chore", "📥 Needs Triage"]
 # 📋 body: ordered form elements
 body:
-  # 📝 markdown: static intro, not a submitted field
+  # 📝 markdown: intro, table of contents and flow; not a submitted field
   - type: markdown
-    # ⚙️ attributes: element settings
     attributes:
-      # 📃 value: intro shown above the fields
       value: |
-        Use this for tooling, docs, or maintenance that does not change the public package contracts.
-        This form applies the 🧹 Chore label. See CONTRIBUTING.md for the label guide.
-        Contract changes belong on a feature request.
-  # 📝 textarea: the update itself
+        ## 🧹 Plan a chore
+
+        Use `📘 DOCS: <summary>` as the title for documentation-only work.
+
+        ## 🗂️ Table Of Contents
+
+        - 🛠️ Change
+        - ❓ Motivation
+        - 📏 Scope and out of scope (optional)
+        - ✅ Checklist (optional)
+
+        ## 🔁 From issue to merge
+
+        ```mermaid
+        flowchart LR
+            I["📝 🧹 Chore or docs issue"] --> T["🔎 Triage"]
+            T --> B["🌿 feature/&lt;issue&gt;-&lt;slug&gt;"]
+            B --> P["🔀 Pull request"]
+            P --> R["👀 Review + CI"]
+            R --> M["✅ Merge commit"]
+        ```
+  # 📝 textarea: change
   - type: textarea
-    # 🆔 id: change
     id: change
     attributes:
-      # 🏷️ label: Change
-      label: Change
-      # 💬 description: files, scripts, workflows, or docs
-      description: What you want updated (files, scripts, workflows, or docs).
-      # ✏️ placeholder: example docs change
-      placeholder: Document `npm run check` in CONTRIBUTING and …
+      label: "🛠️ Change"
+      description: "What to change, by file, script or document."
     validations:
-      # 🔒 required: reporter must fill this in
       required: true
-  # 📝 textarea: why now
+  # 📝 textarea: motivation
   - type: textarea
-    # 🆔 id: motivation
     id: motivation
     attributes:
-      # 🏷️ label: Motivation
-      label: Motivation
-      # 💬 description: why this maintenance matters
-      description: Why this maintenance matters now.
-      # ✏️ placeholder: example reason
-      placeholder: Contributors hit … because the docs still name the old script.
+      label: "❓ Motivation"
+      description: "Why it is worth doing now."
     validations:
-      # 🔒 required: reporter must fill this in
       required: true
-  # 📝 textarea: boundaries
+  # 📝 textarea: scope
   - type: textarea
-    # 🆔 id: scope
     id: scope
     attributes:
-      # 🏷️ label: Scope / out of scope
-      label: Scope / out of scope
-      # 💬 description: what is in and what is left alone
-      description: What this issue includes, and what it deliberately leaves alone. Optional.
-      # ✏️ placeholder: in and out lines
-      placeholder: |
-        In: …
-        Out: product types under src/
+      label: "📏 Scope and out of scope"
+      description: "What is included, and what is left for later."
     validations:
-      # 🔓 required: false allows an empty box
       required: false
-  # 📝 textarea: how to verify
+  # 📝 textarea: checklist
   - type: textarea
-    # 🆔 id: checklist
     id: checklist
     attributes:
-      # 🏷️ label: Checklist notes
-      label: Checklist notes
-      # 💬 description: commands or review notes
-      description: Verification you expect (for example `npm run check`, docs-only review). Optional.
-      # ✏️ placeholder: checklist the reporter can edit
+      label: "✅ Checklist"
+      description: "Steps that prove it is done."
       placeholder: |
-        - [ ] `npm run check`
-        - [ ] No publish or version bump
+        - [ ] `npm run check` passes
+        - [ ] A test covers …
     validations:
-      # 🔓 required: false allows an empty box
       required: false
