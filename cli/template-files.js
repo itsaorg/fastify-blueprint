@@ -5,7 +5,9 @@
  * Lists the files of a template folder that belong in a new
  * project. It leaves out git data, install and build output, the
  * generated docs site, the template's own history and changesets,
- * and the init CLI itself.
+ * and the init CLI itself. In a git checkout it lists only the
+ * files git tracks or would track, so ignored build output (`out/`,
+ * `.next/`, `*.tsbuildinfo` and the like) is never copied.
  *
  * HOW TO RUN:
  *   import { listTemplateFiles } from "./template-files.js";
@@ -15,7 +17,8 @@
  * Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
-import { readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 /** Top-level folders that never go into a new project. */
 const SKIPPED_ROOTS = new Set([
@@ -75,6 +78,10 @@ export function isTemplateFile(relative) {
  * ```
  */
 export function listTemplateFiles(sourceDir) {
+    const fromGit = listGitFiles(sourceDir);
+    if (fromGit) {
+        return fromGit.filter(isTemplateFile).sort();
+    }
     const files = [];
     const walk = (dir) => {
         for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -93,4 +100,24 @@ export function listTemplateFiles(sourceDir) {
     };
     walk(sourceDir);
     return files.sort();
+}
+/**
+ * Lists the files git tracks or would track in a checkout: tracked
+ * files plus untracked ones that are not ignored, still on disk.
+ *
+ * @param sourceDir - The template folder.
+ * @returns Relative `/`-separated paths, or `null` when the folder is not a git checkout.
+ */
+function listGitFiles(sourceDir) {
+    if (!existsSync(path.join(sourceDir, ".git"))) {
+        return null;
+    }
+    try {
+        const out = execFileSync("git", ["-C", sourceDir, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+        const unique = new Set(out.split("\0").filter((entry) => entry !== ""));
+        return [...unique].filter((relative) => existsSync(path.join(sourceDir, ...relative.split("/"))));
+    }
+    catch {
+        return null;
+    }
 }
