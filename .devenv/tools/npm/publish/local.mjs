@@ -4,12 +4,17 @@
  * 📤 Publish local
  * ---------------------------------------------------------------
  * Interactively reserves the package name on the public npm
- * registry (first publish, usually `0.0.0`). Idempotent: skips when
- * the name already exists. Requires a TTY and npm auth. Confirms
+ * registry with a placeholder version, `0.0.0` unless
+ * `--version <v>` names another. The placeholder is used whatever
+ * `package.json` says: the file is set to it only for the publish
+ * and restored afterwards, so the real version stays free for the
+ * release workflow (with provenance). Idempotent: skips when the
+ * name already exists. Requires a TTY and npm auth. Confirms
  * before publishing — never runs unattended.
  *
  * HOW TO RUN:
  *   npm run npm:publish:local
+ *   npm run npm:publish:local -- --version 0.0.0-stage
  *   node .devenv/tools/npm/publish/local.mjs
  *
  * ---------------------------------------------------------------
@@ -28,10 +33,14 @@
  * //   npm run npm:publish:local
  */
 
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
 import {
   askYesNo,
   boxBanner,
   boxDone,
+  forwardedArgs,
   isInteractive,
   logError,
   logGo,
@@ -41,25 +50,76 @@ import {
   packageNameExistsOnRegistry,
   readPackageIdentity,
   readPublishedVersion,
+  repoRoot,
   requireNpmWhoami,
   run,
   waitForPackageNameOnRegistry,
 } from "../../../lib/tool-lib.mjs";
-import { listPublishedVersions } from "../listPublishedVersions.mjs";
-import { resolvePublishDistTag } from "../resolvePublishDistTag.mjs";
+
+/** @type {string} Default placeholder version that reserves the name. */
+export const RESERVATION_VERSION = "0.0.0";
 
 /**
- * Reserves the package name on the public npm registry when still free.
+ * Reads `--version <v>` (or `--version=<v>`) from the arguments.
+ *
+ * @param {string[]} args - Forwarded CLI arguments.
+ * @returns {string} The placeholder version to publish.
+ */
+export function reservationVersion(args) {
+  const index = args.indexOf("--version");
+  const inline = args.find((arg) => arg.startsWith("--version="));
+  const value = inline ? inline.slice("--version=".length) : index >= 0 ? args[index + 1] : "";
+  if (!value) {
+    return RESERVATION_VERSION;
+  }
+  if (!/^0\.0\.0(-[0-9A-Za-z.-]+)?$/.test(value)) {
+    throw new Error(`--version must be 0.0.0 or a 0.0.0-<tag> prerelease, not "${value}".`);
+  }
+  return value;
+}
+
+/**
+ * Publishes the package with `version` written into package.json for
+ * the duration of the publish, then restores the original file.
+ *
+ * @param {string} version - Placeholder version.
+ * @returns {void}
+ */
+function publishAsPlaceholder(version) {
+  const file = path.join(repoRoot, "package.json");
+  const original = readFileSync(file, "utf8");
+  const restore = () => writeFileSync(file, original);
+  const onSignal = () => {
+    restore();
+    process.exit(130);
+  };
+  process.once("SIGINT", onSignal);
+  try {
+    const pkg = JSON.parse(original);
+    pkg.version = version;
+    writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
+    logGo(`Publishing ${pkg.name}@${version} as latest (placeholder)…`);
+    run("npm publish --access public");
+  } finally {
+    restore();
+    process.removeListener("SIGINT", onSignal);
+    logInfo("package.json restored.");
+  }
+}
+
+/**
+ * Reserves the scoped name with a placeholder version.
  *
  * @returns {Promise<void>}
  */
 async function main() {
-  const { name, version, spec } = readPackageIdentity();
-  boxBanner(`▶️  npm:publish:local — ${name}@${version}`);
+  const { name, version } = readPackageIdentity();
+  const placeholder = reservationVersion(forwardedArgs());
+  boxBanner(`▶️  npm:publish:local — ${name}@${placeholder}`);
 
   logInfo(`Package name: ${name}`);
-  logInfo(`Local version: ${version}`);
-  logInfo(`Publish spec: ${spec}`);
+  logInfo(`package.json version: ${version} (left for the release workflow)`);
+  logInfo(`Placeholder version: ${placeholder}`);
 
   const user = requireNpmWhoami();
   logOk(`npm whoami: ${user}`);
@@ -75,7 +135,7 @@ async function main() {
     return;
   }
 
-  logInfo(`${name}@${version} is not on the registry yet.`);
+  logInfo(`${name} is not on the registry yet.`);
 
   if (!isInteractive()) {
     logError(
@@ -86,7 +146,7 @@ async function main() {
   }
 
   const confirmed = await askYesNo(
-    `Publish ${name}@${version} (${spec}) with --access public (no provenance) to reserve the name?`,
+    `Publish ${name}@${placeholder} with --access public (no provenance) to reserve the name?`,
     false,
   );
   if (!confirmed) {
@@ -98,12 +158,7 @@ async function main() {
   logGo("Building package…");
   run("npm run tsc:build");
 
-  const published = listPublishedVersions(name);
-  const resolved = resolvePublishDistTag(version, published);
-  logInfo(`Dist-tag: ${resolved.tag} (${resolved.reason})`);
-
-  logGo(`Publishing ${name}@${version} as ${resolved.tag}…`);
-  run(`npm publish --access public --tag ${resolved.tag}`);
+  publishAsPlaceholder(placeholder);
 
   const after = await waitForPackageNameOnRegistry(name, {
     timeoutMs: 300_000,
@@ -117,12 +172,15 @@ async function main() {
     return;
   }
 
-  logOk(`Reserved ${name} on npm (registry version ${after}; local was ${version}).`);
+  logOk(`Reserved ${name} on npm (registry version ${after}).`);
+  logInfo("Next: npm run npm:trust, then tag the real release.");
   boxDone("npm:publish:local");
   process.exitCode = 0;
 }
 
-main().catch((error) => {
-  logError(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
+  main().catch((error) => {
+    logError(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  });
+}
