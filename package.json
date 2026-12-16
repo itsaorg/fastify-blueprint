@@ -1,7 +1,7 @@
 {
   "name": "@itsaorg/fastify-blueprint",
   "description": "Fastify service blueprint: health, metrics, WebSocket, MongoDB and Redis, with the ts-blueprint toolchain and an init CLI",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Astitv Singh",
     "url": "https://github.com/astitvsingh"

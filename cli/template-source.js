@@ -1,4 +1,4 @@
-// Generated from @itsaorg/ts-blueprint@1.0.4 src/cli by npm run cli:export. Do not edit here.
+// Generated from @itsaorg/ts-blueprint@1.1.0 src/cli by npm run cli:export. Do not edit here.
 /** ==============================================================
  * 🧬 Template source reader
  * ---------------------------------------------------------------
@@ -19,6 +19,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBlueprintOptions } from "./options.js";
 /**
  * Turns a `package.json` repository URL into an HTTPS clone URL.
  *
@@ -55,7 +56,12 @@ export function readTemplateSource(text) {
         typeof repository !== "string") {
         throw new Error("The template package.json needs name, version and repository.url.");
     }
-    return { name: json.name, version: json.version, cloneUrl: toCloneUrl(repository) };
+    return {
+        name: json.name,
+        version: json.version,
+        cloneUrl: toCloneUrl(repository),
+        options: readBlueprintOptions(text),
+    };
 }
 /**
  * Reads this package's own template identity from the nearest

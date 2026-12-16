@@ -3,15 +3,19 @@
 /** ==============================================================
  * ⚠️ Deprecate reservation
  * ---------------------------------------------------------------
- * Marks the name-reservation publish (`0.0.0`) as deprecated once
- * a real release (>=0.1.0) exists on npm. Confirms interactively
- * unless you pass `-y`. Refuses when latest is still `0.0.0` so
- * you do not deprecate the only published version by mistake.
+ * Marks the name-reservation publishes as deprecated once a real
+ * release (>=0.1.0) is `latest` on npm. Takes the versions after
+ * `--`; with none it deprecates `0.0.0` and `0.0.0-stage`. A
+ * version that is not on npm, or is already deprecated, is
+ * skipped. Refuses a version that is still `latest`, so the only
+ * real install is never deprecated by mistake. Confirms once for
+ * the whole list unless you pass `-y`.
  *
  * HOW TO RUN:
  *   npm run npm:deprecate:reservation
+ *   npm run npm:deprecate:reservation -- 0.0.0 0.0.0-stage
+ *   npm run npm:deprecate:reservation -- 0.0.0 -y
  *   node .devenv/tools/npm/publish/deprecate-reservation.mjs
- *   node .devenv/tools/npm/publish/deprecate-reservation.mjs -y
  *
  * ---------------------------------------------------------------
  * Copyright 2025-2026 © Astitv Singh <https://github.com/astitvsingh>.
@@ -20,7 +24,7 @@
  * ============================================================== */
 
 /**
- * npm script `npm:deprecate:reservation` — deprecate name-reservation `0.0.0`.
+ * npm script `npm:deprecate:reservation` — deprecate the name-reservation versions.
  *
  * @module npm-deprecate-reservation
  *
@@ -29,10 +33,13 @@
  * //   npm run npm:deprecate:reservation
  */
 
+import path from "node:path";
+
 import {
   askYesNo,
   boxBanner,
   boxDone,
+  forwardedArgs,
   hasYesFlag,
   isInteractive,
   logError,
@@ -47,58 +54,106 @@ import {
   run,
 } from "../../../lib/tool-lib.mjs";
 
-/** @type {string} Semver used only to reserve the scoped name. */
-const RESERVATION_VERSION = "0.0.0";
-
-/** @type {string} Message installers see for the deprecated reservation. */
-const DEPRECATE_REASON =
-  "Name-reservation scaffold only. Install a released version (>=0.1.0), not 0.0.0.";
+/** @type {string[]} Versions deprecated when none are named. */
+export const DEFAULT_RESERVATION_VERSIONS = ["0.0.0", "0.0.0-stage"];
 
 /**
- * Deprecates `${name}@0.0.0` when a newer release is already published.
+ * Builds the message installers see for a deprecated reservation.
+ *
+ * @param {string} latest - The release installers should use instead.
+ * @returns {string} Deprecation reason.
+ */
+export function deprecateReason(latest) {
+  return `Name-reservation placeholder only. Install a released version (latest: ${latest}).`;
+}
+
+/**
+ * Reads the versions to deprecate from the arguments.
+ *
+ * @param {string[]} args - Forwarded CLI arguments.
+ * @returns {string[]} Unique versions, the defaults when none are given.
+ */
+export function reservationVersions(args) {
+  const named = args.filter((arg) => !arg.startsWith("-"));
+  for (const version of named) {
+    if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) {
+      throw new Error(`"${version}" is not a semver version.`);
+    }
+  }
+  return [...new Set(named.length > 0 ? named : DEFAULT_RESERVATION_VERSIONS)];
+}
+
+/**
+ * Reads whether `spec` already carries a deprecation message.
+ *
+ * @param {string} spec - `name@version`.
+ * @returns {boolean} True when npm reports a deprecation.
+ */
+function isDeprecated(spec) {
+  try {
+    return run(`npm view "${spec}" deprecated`, { inherit: false }) !== "";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Deprecates each reservation version that is on npm and not `latest`.
  *
  * @returns {Promise<void>}
  */
 async function main() {
-  const { name, version } = readPackageIdentity();
-  boxBanner(`▶️  npm:deprecate:reservation — ${name}@${version}`);
-  logInfo(`Reservation target: ${name}@${RESERVATION_VERSION}`);
+  const { name } = readPackageIdentity();
+  const versions = reservationVersions(forwardedArgs());
+  boxBanner(`▶️  npm:deprecate:reservation — ${name}`);
+  logInfo(`Versions: ${versions.join(", ")}`);
 
   const user = requireNpmWhoami();
   logOk(`npm whoami: ${user}`);
 
-  const reservationSpec = `${name}@${RESERVATION_VERSION}`;
-  if (!packageSpecExistsOnRegistry(reservationSpec)) {
-    logSkip(`${reservationSpec} is not on npm; nothing to deprecate.`);
-    process.exitCode = 0;
-    return;
-  }
-
   const latest = readPublishedVersion(name);
   if (!latest) {
-    logError(`Could not read latest version for ${name}.`);
+    logError(`Could not read the latest version of ${name}. Is it on npm?`);
     process.exitCode = 1;
     return;
   }
   logInfo(`Registry latest: ${latest}`);
 
-  if (latest === RESERVATION_VERSION) {
+  if (versions.includes(latest)) {
     logError(
-      `Latest on npm is still ${RESERVATION_VERSION}. Publish a real release (>=0.1.0) first (Task 20), then re-run.`,
+      `Latest on npm is still ${latest}. Publish a real release (>=0.1.0) first, then re-run.`,
     );
     process.exitCode = 1;
     return;
   }
 
-  const autoYes = hasYesFlag();
-  if (!autoYes) {
+  const targets = [];
+  for (const version of versions) {
+    const spec = `${name}@${version}`;
+    if (!packageSpecExistsOnRegistry(spec)) {
+      logSkip(`${spec} is not on npm.`);
+    } else if (isDeprecated(spec)) {
+      logSkip(`${spec} is already deprecated.`);
+    } else {
+      targets.push(spec);
+    }
+  }
+  if (targets.length === 0) {
+    logOk("Nothing to deprecate.");
+    boxDone("npm:deprecate:reservation");
+    process.exitCode = 0;
+    return;
+  }
+
+  const reason = deprecateReason(latest);
+  if (!hasYesFlag()) {
     if (!isInteractive()) {
       logError("Refusing without a TTY. Re-run interactively or pass -y.");
       process.exitCode = 1;
       return;
     }
     const confirmed = await askYesNo(
-      `Deprecate ${reservationSpec} with reason: "${DEPRECATE_REASON}"?`,
+      `Deprecate ${targets.join(", ")} with reason: "${reason}"?`,
       false,
     );
     if (!confirmed) {
@@ -108,15 +163,18 @@ async function main() {
     }
   }
 
-  logGo(`Deprecating ${reservationSpec}…`);
-  run(`npm deprecate "${reservationSpec}" "${DEPRECATE_REASON}"`);
-  logOk(`Deprecated ${reservationSpec}.`);
-  logInfo(`Verify: npm view ${reservationSpec} deprecated`);
+  for (const spec of targets) {
+    logGo(`Deprecating ${spec}…`);
+    run(`npm deprecate "${spec}" "${reason}"`);
+    logOk(`Deprecated ${spec}.`);
+  }
   boxDone("npm:deprecate:reservation");
   process.exitCode = 0;
 }
 
-main().catch((error) => {
-  logError(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
+  main().catch((error) => {
+    logError(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  });
+}
