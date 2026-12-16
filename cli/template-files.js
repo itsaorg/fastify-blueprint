@@ -1,4 +1,4 @@
-// Generated from @itsaorg/ts-blueprint@1.0.4 src/cli by npm run cli:export. Do not edit here.
+// Generated from @itsaorg/ts-blueprint@1.1.0 src/cli by npm run cli:export. Do not edit here.
 /** ==============================================================
  * 📂 Template files
  * ---------------------------------------------------------------
@@ -27,6 +27,7 @@ const SKIPPED_ROOTS = new Set([
     "dist",
     "coverage",
     "docs",
+    ".blueprint",
     "cli",
 ]);
 /** Exact paths (relative, `/`-separated) that never go into a new project. */
@@ -99,6 +100,40 @@ export function listTemplateFiles(sourceDir) {
         }
     };
     walk(sourceDir);
+    return files.sort();
+}
+/**
+ * Lists the files under one overlay folder, such as
+ * `.blueprint/mode/server/`, relative to that folder.
+ *
+ * @param sourceDir - The template folder.
+ * @param prefix - The overlay folder, relative and ending in `/`.
+ * @returns Relative `/`-separated paths, sorted; empty when the folder is missing.
+ *
+ * @example
+ * ```ts
+ * listOverlayFiles("/tmp/nextjs-blueprint", ".blueprint/mode/server/");
+ * // ["Dockerfile", "next.config.ts"]
+ * ```
+ */
+export function listOverlayFiles(sourceDir, prefix) {
+    const root = path.join(sourceDir, ...prefix.split("/").filter((part) => part !== ""));
+    if (!existsSync(root)) {
+        return [];
+    }
+    const files = [];
+    const walk = (dir) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const absolute = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                walk(absolute);
+            }
+            else if (entry.isFile()) {
+                files.push(path.relative(root, absolute).split(path.sep).join("/"));
+            }
+        }
+    };
+    walk(root);
     return files.sort();
 }
 /**

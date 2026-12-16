@@ -1,4 +1,4 @@
-// Generated from @itsaorg/ts-blueprint@1.0.4 src/cli by npm run cli:export. Do not edit here.
+// Generated from @itsaorg/ts-blueprint@1.1.0 src/cli by npm run cli:export. Do not edit here.
 /** ==============================================================
  * 🚀 Init run
  * ---------------------------------------------------------------
@@ -26,6 +26,7 @@ import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseCliArgs } from "./args.js";
 import { resolveIdentity } from "./identity.js";
+import { optionHelpLines, resolveChoices } from "./options.js";
 import { scaffold } from "./scaffold.js";
 import { cloneTemplate, readOwnTemplateSource } from "./template-source.js";
 /**
@@ -54,6 +55,7 @@ export function helpText(source) {
         "      --no-install   Do not run npm run setup",
         `      --ref <ref>    Template tag or branch (default v${source.version})`,
         "      --source <dir> Copy a local template folder instead of cloning",
+        ...optionHelpLines(source.options),
         "  -h, --help         Show this help",
         "  -v, --version      Show the version",
         "",
@@ -135,7 +137,7 @@ export async function run(argv) {
     const source = readOwnTemplateSource();
     let args;
     try {
-        args = parseCliArgs(argv);
+        args = parseCliArgs(argv, source.options.map((option) => option.name));
     }
     catch (error) {
         console.error(`❌ ${error.message}\n`);
@@ -165,6 +167,10 @@ export async function run(argv) {
         const dir = args.dir ?? (ask === null ? "my-ts-lib" : await ask("📁 Project folder", "my-ts-lib"));
         const targetDir = path.resolve(dir);
         const identity = await resolveIdentity(args, dir, gitUserName(), ask);
+        const choices = await resolveChoices(source.options, args.choices, ask);
+        for (const [name, choice] of Object.entries(choices)) {
+            console.log(`   🎚️  ${name}: ${choice}`);
+        }
         let sourceDir;
         if (args.source === undefined) {
             const ref = args.ref ?? `v${source.version}`;
@@ -182,6 +188,8 @@ export async function run(argv) {
             identity,
             force: args.force,
             dryRun: args.dryRun,
+            options: source.options,
+            choices,
         });
         const count = (outcome) => report.filter((entry) => entry.outcome === outcome).length;
         const verb = args.dryRun ? "would be " : "";

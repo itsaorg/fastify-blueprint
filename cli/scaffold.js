@@ -1,4 +1,4 @@
-// Generated from @itsaorg/ts-blueprint@1.0.4 src/cli by npm run cli:export. Do not edit here.
+// Generated from @itsaorg/ts-blueprint@1.1.0 src/cli by npm run cli:export. Do not edit here.
 /** ==============================================================
  * 🏗️ Scaffold
  * ---------------------------------------------------------------
@@ -21,7 +21,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { applyIdentity, applyLockIdentity } from "./package-json.js";
-import { listTemplateFiles } from "./template-files.js";
+import { isRemoved, overlayPrefixes } from "./options.js";
+import { listOverlayFiles, listTemplateFiles } from "./template-files.js";
 /**
  * Writes a file, creating its folder, unless this is a dry run.
  *
@@ -96,8 +97,23 @@ function plainFile(source, target, options) {
  */
 export function scaffold(options) {
     const entries = [];
+    const blueprintOptions = options.options ?? [];
+    const choices = options.choices ?? {};
+    const sources = new Map();
     for (const relative of listTemplateFiles(options.sourceDir)) {
-        const source = path.join(options.sourceDir, ...relative.split("/"));
+        sources.set(relative, relative);
+    }
+    for (const prefix of overlayPrefixes(blueprintOptions, choices)) {
+        for (const relative of listOverlayFiles(options.sourceDir, prefix)) {
+            sources.set(relative, `${prefix}${relative}`);
+        }
+    }
+    const files = [...sources.keys()]
+        .filter((relative) => !isRemoved(relative, blueprintOptions, choices))
+        .sort();
+    for (const relative of files) {
+        const from = sources.get(relative) ?? relative;
+        const source = path.join(options.sourceDir, ...from.split("/"));
         const target = path.join(options.targetDir, ...relative.split("/"));
         const outcome = relative === "package.json" || relative === "package-lock.json"
             ? identityFile(relative, source, target, options)
