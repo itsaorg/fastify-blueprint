@@ -144,23 +144,23 @@
     "gh:cli:upgrade": "node .devenv/tools/gh/cli/upgrade.mjs"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.1.0",
+    "@changesets/cli": "^3.2.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-prettier": "^5.5.6",
+    "eslint-plugin-prettier": "^5.5.7",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2",
-    "tsx": "^4.23.15",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
     "typedoc": "^0.28.20",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5.0.3"
   },
   "overrides": {
@@ -172,8 +172,8 @@
   },
   "dependencies": {
     "@fastify/websocket": "^11.3.8",
-    "fastify": "^5.12.8",
-    "ioredis": "^6.1.1",
+    "fastify": "^5.12.10",
+    "ioredis": "^6.2.0",
     "mongodb": "^7.10.0",
     "prom-client": "^15.1.3"
   },
