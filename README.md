@@ -3,20 +3,18 @@
  SPDX-License-Identifier: Apache-2.0
 -->
 
-# ⚡ UpDawg Fastify Service Template (`com-udawg-tpl-fastify`)
+# ⚡ Fastify Service Blueprint (`@itsaorg/fastify-blueprint`)
 
-This is the GitHub template I use to create `com-udawg-auth`, `com-udawg-api`, and `com-udawg-analytics`. `com-udawg-tpl-bot-telegram` is cloned from it too. It is derived from [`itsaorg/ts-blueprint`](https://github.com/itsaorg/ts-blueprint) and keeps its `.devenv`, Husky, Changesets, Git Flow scripts and `npm run check`.
-
-The file contents follow `TEMPLATES.md` §5 in `com-udawg-infra`. I read the infra docs in the order its `README.md` gives before I change a service.
+A GitHub template and an `npx` init CLI for a TypeScript Fastify service. It is derived from [`itsaorg/ts-blueprint`](https://github.com/itsaorg/ts-blueprint) and keeps its `.devenv` scripts, Husky, Changesets, Git Flow and `npm run check`. It adds `/health`, `/metrics`, a WebSocket route, optional MongoDB and Redis clients, and a two-stage Docker image.
 
 ---
 
 ## 📑 Table of Contents
 
-- [⚡ UpDawg Fastify Service Template (`com-udawg-tpl-fastify`)](#-updawg-fastify-service-template-com-udawg-tpl-fastify)
+- [⚡ Fastify Service Blueprint (`@itsaorg/fastify-blueprint`)](#-fastify-service-blueprint-itsaorgfastify-blueprint)
   - [📑 Table of Contents](#-table-of-contents)
-  - [🌳 1. Where the Template Sits](#-1-where-the-template-sits)
-  - [🗺️ 2. Where Its Services Run](#️-2-where-its-services-run)
+  - [🚀 1. Quick Start With the Init CLI](#-1-quick-start-with-the-init-cli)
+  - [🌳 2. Where the Blueprint Sits](#-2-where-the-blueprint-sits)
   - [🧱 3. What the Service Has](#-3-what-the-service-has)
   - [🔌 4. Clients and Lifecycle](#-4-clients-and-lifecycle)
   - [🔒 5. Rules Every Service Keeps](#-5-rules-every-service-keeps)
@@ -31,73 +29,60 @@ The file contents follow `TEMPLATES.md` §5 in `com-udawg-infra`. I read the inf
 
 ---
 
-## 🌳 1. Where the Template Sits
+## 🚀 1. Quick Start With the Init CLI
 
-Every UpDawg backend starts here. The blueprint gives the tooling, this template adds the service, and each service repo adds its own routes and database.
+```bash
+npx @itsaorg/fastify-blueprint my-service
+```
+
+The CLI asks for the name, description, author and GitHub repository, then downloads this template at the tag that matches the CLI's version. It copies the files, sets the identity in `package.json`, `NOTICE` and `CITATION.cff`, starts a git repository on `develop`, and runs `npm run setup`. A service made from it is private: its `package.json` gets `"private": true`, and its release is a container image, not an npm package.
+
+Running it again in the same folder is safe. Files that already match are left alone, files you changed are kept, and `--force` overwrites them.
 
 ```mermaid
 flowchart LR
-    BP["📦 itsaorg/ts-blueprint<br/>.devenv · Husky · Changesets · Git Flow"]:::blueprint
-    TPL["⚡ com-udawg-tpl-fastify<br/>health · metrics · ws · Mongo · Redis"]:::template
-    BOT["🤖 com-udawg-tpl-bot-telegram<br/>grammY adapter, no database"]:::template
-    AUTH["🔐 com-udawg-auth<br/>:4000 · db auth"]:::service
-    API["⚙️ com-udawg-api<br/>:4001 · db platform"]:::service
-    ANA["📈 com-udawg-analytics<br/>:4003 · db analytics"]:::service
-    TG["💬 com-udawg-telegram-bot<br/>:4002 · Redis only"]:::service
+    A["🧑 npx @itsaorg/fastify-blueprint my-service"]:::step --> B["❓ name · description · author · repo"]:::step
+    B --> C["⬇️ git clone --depth 1 v&lt;version&gt;"]:::step --> D["📄 copy files · set identity"]:::step
+    D --> E["🌿 git init · main → develop"]:::step --> F["🧰 npm run setup"]:::step --> G["✅ npm run check"]:::done
+
+    classDef step fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d
+```
+
+| Flag                            | What it does                                       |
+| :------------------------------ | :------------------------------------------------- |
+| `-y`, `--yes`                   | Takes the defaults and fails instead of asking.    |
+| `--name`, `--description`       | Sets the package name and description.             |
+| `--author`, `--repo <o/r>`      | Sets the author and the GitHub repository.         |
+| `--force`                       | Overwrites files you changed.                      |
+| `--dry-run`                     | Reports what it would do and writes nothing.       |
+| `--no-git`, `--no-install`      | Skips `git init` or `npm run setup`.               |
+| `--ref <tag>`, `--source <dir>` | Uses another tag, or a local copy of the template. |
+
+The CLI in `cli/` is compiled from `ts-blueprint`'s `src/cli` with `npm run cli:export` there. It is not edited in this repository.
+
+## 🌳 2. Where the Blueprint Sits
+
+The blueprint gives the tooling, this template adds the service, and each service repository adds its own routes and database.
+
+```mermaid
+flowchart LR
+    BP["📦 itsaorg/ts-blueprint<br/>.devenv · Husky · Changesets · Git Flow · init CLI"]:::blueprint
+    TPL["⚡ itsaorg/fastify-blueprint<br/>health · metrics · ws · Mongo · Redis"]:::template
+    BOT["🤖 itsaorg/telegram-bot-blueprint<br/>grammY adapter, no database"]:::template
+    S1["🔐 your auth service"]:::service
+    S2["⚙️ your API service"]:::service
+    S3["💬 your bot"]:::service
 
     BP --> TPL
-    TPL --> AUTH
-    TPL --> API
-    TPL --> ANA
+    TPL --> S1
+    TPL --> S2
     TPL --> BOT
-    BOT --> TG
+    BOT --> S3
 
     classDef blueprint fill:#ede9fe,stroke:#7c3aed,color:#3b0764
     classDef template fill:#fef3c7,stroke:#d97706,color:#78350f
     classDef service fill:#dcfce7,stroke:#16a34a,color:#14532d
-```
-
-| Repo                     | Port   | Database    | Writes                                    |
-| :----------------------- | :----- | :---------- | :---------------------------------------- |
-| `com-udawg-auth`         | `4000` | `auth`      | `users`, `identityLinks`, `sessions`      |
-| `com-udawg-api`          | `4001` | `platform`  | platform data; reads `legacy` and `auth`  |
-| `com-udawg-telegram-bot` | `4002` | none        | Redis dialog keys only                    |
-| `com-udawg-analytics`    | `4003` | `analytics` | sessions, pageviews, events, daily totals |
-
-## 🗺️ 2. Where Its Services Run
-
-Services from this template run as Docker Swarm services. Auth, the API and the Telegram adapter run on the core droplet; analytics runs on the monitor droplet. MongoDB and Redis live on the data droplet, and Cloudflare sits in front of NGINX on the edge droplet.
-
-```mermaid
-flowchart TB
-    CF["☁️ Cloudflare WAF · Zero Trust"]:::edge
-    subgraph EDGE["com-udawg-edge-vps-1"]
-        NGX["🌐 NGINX"]:::edge
-    end
-    subgraph CORE["com-udawg-core-vps-1 · Swarm manager"]
-        AUTH["🔐 auth :4000"]:::service
-        API["⚙️ api :4001"]:::service
-        TG["💬 telegram-bot :4002"]:::service
-    end
-    subgraph MON["com-udawg-monitor-vps-1"]
-        ANA["📈 analytics :4003"]:::service
-        PROM["📊 Prometheus"]:::monitor
-    end
-    subgraph DATA["com-udawg-data-vps-1"]
-        MDB[("🍃 mongo:7 --auth<br/>auth · platform · analytics · legacy")]:::data
-        RDS[("🟥 redis:7-alpine")]:::data
-    end
-
-    CF --> NGX
-    NGX --> AUTH & API & TG & ANA
-    AUTH & API & ANA --> MDB
-    AUTH & API & TG & ANA --> RDS
-    PROM -. "GET /metrics" .-> AUTH & API & TG & ANA
-
-    classDef edge fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    classDef service fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef monitor fill:#fce7f3,stroke:#db2777,color:#831843
-    classDef data fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
 ```
 
 ## 🧱 3. What the Service Has
@@ -159,10 +144,10 @@ stateDiagram-v2
 flowchart LR
     R(("🔒 Service rules")):::core
     R --> A["💰 Amounts are bigint in code,<br/>decimal strings in JSON and MongoDB"]:::money
-    R --> K["🗝️ No signing key on the server.<br/>Unsigned transactions via @udawgorg/contracts"]:::key
+    R --> K["🗝️ No signing key on the server.<br/>Wallet actions are built unsigned"]:::key
     R --> DB["🍃 Each service writes only<br/>its own database"]:::data
     R --> H["🩺 /health and /metrics<br/>stay on every service"]:::ops
-    R --> N["🙈 analytics stores no IP<br/>and sets no cookie"]:::privacy
+    R --> N["🙈 Store no client IP<br/>unless the service needs it"]:::privacy
 
     classDef core fill:#1e293b,stroke:#0f172a,color:#f8fafc
     classDef money fill:#fef9c3,stroke:#ca8a04,color:#713f12
@@ -172,15 +157,17 @@ flowchart LR
     classDef privacy fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
 ```
 
-- A route that returns an amount never returns a JavaScript `number`. UDAWG raw balances reach about 2.4 × 10²⁶, past what a `number` holds exactly.
-- The platform is non-custodial (D2). Wallet actions are built unsigned and signed in the user's wallet.
+- A route that returns a token amount never returns a JavaScript `number`. Raw token balances can pass what a `number` holds exactly (2⁵³), so amounts are `bigint` in code and decimal strings on the wire.
+- A service that talks to a chain holds no signing key. Wallet actions are built unsigned and signed in the user's wallet.
 
 ## 🌱 6. Creating a Service From It
 
+The init CLI (§1) does all of this. To do it by hand instead:
+
 ```mermaid
 flowchart TD
-    A["1️⃣ Use this template<br/>owner UdawgOrg · com-udawg-&lt;service&gt; · private"]:::step --> B["2️⃣ Clone into com.udawg/<br/>npm run setup"]:::step
-    B --> C["3️⃣ Rename: package.json, CITATION.cff,<br/>NOTICE, .claude/CLAUDE.md section"]:::step
+    A["1️⃣ Use this template<br/>new repository, private"]:::step --> B["2️⃣ Clone it<br/>npm run setup"]:::step
+    B --> C["3️⃣ Rename: package.json, CITATION.cff,<br/>NOTICE; private: true, drop bin and cli/"]:::step
     C --> D["4️⃣ Set the port in PORT,<br/>Dockerfile EXPOSE and HEALTHCHECK"]:::step
     D --> E["5️⃣ Point MONGO_URL at the service's<br/>own database, or leave it unset"]:::step
     E --> F["✅ npm run check · npm run docker:smoke"]:::done
@@ -189,11 +176,11 @@ flowchart TD
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
-1. On GitHub, **Use this template** → owner `UdawgOrg`, name `com-udawg-<service>`, private. `main` holds the latest release.
-2. Clone it into `com.udawg/`, then `npm run setup`.
-3. Set `name`, `description`, `repository`, `bugs` and `homepage` in `package.json`, the title in `.github/CITATION.cff` and `NOTICE`, and the `## 🎯 This Repository` section in `.claude/CLAUDE.md`.
-4. Set the port the service owns (`auth` 4000, `api` 4001, `telegram-bot` 4002, `analytics` 4003) in `PORT` and in the Dockerfile `EXPOSE` and `HEALTHCHECK`.
-5. Each service writes only its own database: `auth` → `auth`, `api` → `platform`, `analytics` → `analytics`.
+1. On GitHub, **Use this template** and create a private repository. `main` holds the latest release.
+2. Clone it, then `npm run setup`.
+3. Set `name`, `description`, `repository`, `bugs` and `homepage` in `package.json`, and the title in `.github/CITATION.cff` and `NOTICE`. Set `"private": true`, and remove `bin`, `publishConfig`, `blueprint` and the `cli/` folder.
+4. Set the port the service owns in `PORT` and in the Dockerfile `EXPOSE` and `HEALTHCHECK`.
+5. Give each service its own database user and database.
 
 ## ⚙️ 7. Environment
 
@@ -201,7 +188,7 @@ flowchart TD
 | :---------- | :----------------------- | :---------------------------------------------------------------- |
 | `PORT`      | `4000`                   | The listen port. The server binds `0.0.0.0`.                      |
 | `MONGO_URL` | unset                    | `mongodb://<role>:<password>@<host>:27017/<db>?authSource=admin`. |
-| `REDIS_URL` | `redis://127.0.0.1:6379` | Redis on `com-udawg-data-vps-1` in production.                    |
+| `REDIS_URL` | `redis://127.0.0.1:6379` | The Redis server.                                                 |
 
 ```mermaid
 flowchart LR
@@ -221,16 +208,16 @@ flowchart LR
 
 Every command runs through `npm run` or a `./.devenv` script. The blueprint scripts are kept; these are the ones this template adds:
 
-| Script                                                       | What it does                                                                                                           |
-| :----------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                                | Runs `src/server.ts` under `tsx watch`.                                                                                |
-| `npm start`                                                  | Runs the built `dist/server.js`.                                                                                       |
-| `npm run docker:smoke`                                       | Builds the image, runs it as `udawg-smoke`, checks `/health` and `/metrics`, and removes it. `-- --keep` leaves it up. |
-| `npm run npm:deps:add -- <pkg...>`                           | Adds dependencies (`-- --save-dev <pkg...>` for dev ones) without typing `npm install`.                                |
-| `npm run gh:project:status -- <n> <column>`                  | Moves an issue card on the UpDawg roadmap board. `gf:feature:start` and `gf:bugfix:start` call it.                     |
-| `npm run gh:run:watch -- <workflow> [ref]`                   | Follows the newest run of a workflow, such as `release.yml` for a tag, and fails when the run fails.                   |
-| `npm run gh:pr:checks -- <n> [--watch]`                      | Shows a pull request's checks; `--watch` waits for them.                                                               |
-| `npm run gh:issue:create`, `gh:pr:edit`, `gh:comment:create` | Issue, pull request and comment helpers, so the GitHub CLI is never typed by hand.                                     |
+| Script                                                       | What it does                                                                                                               |
+| :----------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                                | Runs `src/server.ts` under `tsx watch`.                                                                                    |
+| `npm start`                                                  | Runs the built `dist/server.js`.                                                                                           |
+| `npm run docker:smoke`                                       | Builds the image, runs it as `blueprint-smoke`, checks `/health` and `/metrics`, and removes it. `-- --keep` leaves it up. |
+| `npm run npm:deps:add -- <pkg...>`                           | Adds dependencies (`-- --save-dev <pkg...>` for dev ones) without typing `npm install`.                                    |
+| `npm run gh:project:status -- <n> <column>`                  | Moves an issue card on the board in `githubProject`. `gf:feature:start` and `gf:bugfix:start` call it.                     |
+| `npm run gh:run:watch -- <workflow> [ref]`                   | Follows the newest run of a workflow, such as `release.yml` for a tag, and fails when the run fails.                       |
+| `npm run gh:pr:checks -- <n> [--watch]`                      | Shows a pull request's checks; `--watch` waits for them.                                                                   |
+| `npm run gh:issue:create`, `gh:pr:edit`, `gh:comment:create` | Issue, pull request and comment helpers, so the GitHub CLI is never typed by hand.                                         |
 
 ```mermaid
 mindmap
@@ -304,43 +291,41 @@ flowchart LR
     classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
-CI and release run in this repo for now. They move to the `reusable-ci.yml` and `reusable-release.yml` workflows in `com-udawg-infra` once those exist.
-
 ## 🚀 11. Release
 
-A service is private and is never published to npm. Its release is a container image. On a `v*` tag, `.github/workflows/release.yml` runs `npm run check`, pushes the `runner` stage to `ghcr.io/udawgorg/<repo>:<tag>` and `:latest`, and creates the GitHub Release with generated notes. The Swarm rollout stays a separate, deliberate step in `com-udawg-infra`.
+A service's release is a container image. On a `v*` tag, `.github/workflows/release.yml` runs `npm run check`, pushes the `runner` stage to `ghcr.io/<owner>/<repo>:<tag>` and `:latest`, and creates the GitHub Release with generated notes. Rolling it out to servers stays a separate, deliberate step.
+
+This template repository also publishes `@itsaorg/fastify-blueprint` (the init CLI) to npm in the same run. That step runs only when `cli/main.js` exists, so a service made from the template skips it.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Me as 🧑‍💻 @astitvsingh
+    actor Me as 🧑‍💻 maintainer
     participant GH as 🐙 GitHub
     participant WF as 🚀 release.yml
-    participant GHCR as 📦 ghcr.io/udawgorg
-    participant SW as 🐳 Swarm (infra)
+    participant NPM as 📦 npm
+    participant GHCR as 🐳 ghcr.io
 
     Me->>GH: npm run git:tag:version -- --push (v0.1.0 on main)
     GH->>WF: push tag v0.1.0
     WF->>WF: npm clean-install · npm run check
-    WF->>GHCR: docker/login-action (GITHUB_TOKEN, packages: write)
+    WF->>NPM: npm run npm:release (template only, cli/ present)
     WF->>GHCR: build-push runner → :v0.1.0 and :latest
-    WF->>GH: gh release create v0.1.0 --generate-notes
+    WF->>GH: create GitHub Release v0.1.0 with generated notes
     Me->>WF: npm run gh:run:watch -- release.yml v0.1.0
-    Me->>SW: npm run deploy:service -- <service> v0.1.0
-    SW->>GHCR: pull :v0.1.0 · rolling update · /health gate
 ```
 
 What the release depends on:
 
-| Dependency                 | Where it comes from                                                  |
-| :------------------------- | :------------------------------------------------------------------- |
-| `v<version>` tag on `main` | `npm run git:tag:version -- --push`, from the `package.json` version |
-| The version bump           | `npm run changeset:version` on the release branch (Changesets)       |
-| `npm run check` passing    | The same gate as CI                                                  |
-| `packages: write`          | Granted in `release.yml`; the image is linked to this repo           |
-| `contents: write`          | Granted in `release.yml`, for the GitHub Release                     |
-| The `runner` stage         | The Dockerfile in this repo                                          |
-| The rollout                | `npm run deploy:service` in `com-udawg-infra`, not in this workflow  |
+| Dependency                 | Where it comes from                                                   |
+| :------------------------- | :-------------------------------------------------------------------- |
+| `v<version>` tag on `main` | `npm run git:tag:version -- --push`, from the `package.json` version  |
+| The version bump           | `npm run changeset:version` on the release branch (Changesets)        |
+| `npm run check` passing    | The same gate as CI                                                   |
+| `packages: write`          | Granted in `release.yml`; the image is linked to this repo            |
+| `id-token: write`          | npm trusted publishing for the template package (`npm run npm:trust`) |
+| `contents: write`          | Granted in `release.yml`, for the GitHub Release                      |
+| The `runner` stage         | The Dockerfile in this repo                                           |
 
 ## 🌿 12. Git Flow
 
@@ -385,6 +370,7 @@ npm run gh:run:watch -- release.yml v<x.y.z>    # follow the release run
 ## 📁 13. Layout
 
 ```text
+cli/                           # the init CLI, exported from ts-blueprint (do not edit)
 src/
   server.ts                    # buildServer(): /health, /metrics, /ws, MongoDB, Redis; the process entry
   index.ts                     # re-exports buildServer

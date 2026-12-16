@@ -14,7 +14,7 @@
  * ============================================================== */
 
 /**
- * The UpDawg Fastify service template.
+ * The Fastify service blueprint.
  *
  * @packageDocumentation
  */

@@ -12,7 +12,7 @@
  * over the copied values.
  *
  * HOW TO RUN:
- *   npm run gh:milestone:ensure -- "M1: Step 1 — Foundation (infra, core, contracts)" --copy-from com-udawg-infra
+ *   npm run gh:milestone:ensure -- "M1: Foundation" --copy-from my-other-repo
  *   npm run gh:milestone:ensure -- "v0.2.0" --description "Next minor release" --due 2027-01-31
  *   npm run gh:milestone:ensure -- "v0.2.0" --dry-run
  *

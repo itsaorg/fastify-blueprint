@@ -90,41 +90,63 @@ export function issueFormChoiceForGitFlowType(gitFlowType) {
   return null;
 }
 
+/** Longest slug allowed after `<number>-` in a branch name. */
+export const MAX_SLUG_LENGTH = 50;
+
+/** Title prefixes the issue forms use (`✨ FR:`, `🐞 BUG:` …), dropped from slugs. */
+const TITLE_PREFIX = /^[^\p{L}\p{N}]*(FR|FEAT|BUG|CHORE|DOCS|SEC|FIX|HOTFIX)\s*:\s*/iu;
+
 /**
- * Parses `<number>-<slug>` from a feature/bugfix short name.
+ * Parses `<number>-<slug>` from a feature/bugfix short name. The slug must be
+ * kebab-case (`a-z`, `0-9` and single dashes) and at most
+ * {@link MAX_SLUG_LENGTH} characters.
  *
  * @param {string} name - Short name without `type/` prefix.
  * @returns {{ number: string, slug: string } | null} Parsed pieces, or null.
  *
  * @example
  * parseIssueSlug("42-add-login"); // { number: "42", slug: "add-login" }
+ * parseIssueSlug("42-Add_Login"); // null
  */
 export function parseIssueSlug(name) {
-  const match = String(name ?? "").match(/^(\d+)-(.+)$/);
-  if (!match) {
+  const match = String(name ?? "").match(/^([1-9]\d*)-([a-z0-9]+(?:-[a-z0-9]+)*)$/);
+  if (!match || match[2].length > MAX_SLUG_LENGTH) {
     return null;
   }
   return { number: match[1], slug: match[2] };
 }
 
 /**
- * Builds a kebab-case slug from an issue title (max ~40 chars).
+ * Builds a kebab-case slug from an issue title: the form prefix (`✨ FR:`)
+ * is dropped, and the slug is cut at a word boundary to at most
+ * {@link MAX_SLUG_LENGTH} characters.
  *
  * @param {string} title - Issue title.
  * @returns {string} Non-empty slug.
  *
  * @example
- * slugifyIssueTitle("✨ FEAT: Add login"); // "feat-add-login"
+ * slugifyIssueTitle("✨ FR: Add login"); // "add-login"
  */
 export function slugifyIssueTitle(title) {
-  const slug = String(title ?? "")
+  const full = String(title ?? "")
+    .replace(TITLE_PREFIX, "")
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-+|-+$/g, "")
-    .toLowerCase()
-    .slice(0, 40)
-    .replace(/-+$/g, "");
+    .replace(/[^a-zA-Z0-9-]+/g, "")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
+  let slug = full;
+  if (slug.length > MAX_SLUG_LENGTH) {
+    const cut = slug.slice(0, MAX_SLUG_LENGTH + 1);
+    const lastDash = cut.lastIndexOf("-");
+    slug = (lastDash > 0 ? cut.slice(0, lastDash) : cut.slice(0, MAX_SLUG_LENGTH)).replace(
+      /-+$/g,
+      "",
+    );
+  }
   return slug || "issue";
 }
 
@@ -550,7 +572,7 @@ export async function resolveIssueBranchName(args = [], options = {}) {
     const parsed = parseIssueSlug(explicit);
     if (!parsed) {
       logError(
-        'Pass <number>-<slug> (for example "42-add-login"), or omit args to pick interactively.',
+        `Pass <number>-<slug> with a kebab-case slug of at most ${MAX_SLUG_LENGTH} characters (for example "42-add-login"), or omit args to pick interactively.`,
       );
       return { ok: false };
     }

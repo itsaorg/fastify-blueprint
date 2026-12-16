@@ -1,121 +1,113 @@
 # =============================================================================
-# 🐛 Bug report — GitHub issue form for defects
+# 🐞 Bug report — GitHub issue form
 # =============================================================================
-# 📌 Purpose: interactive form on the New issue page. On submit, GitHub turns
-#    each field label into a Markdown heading in the issue body.
-# ▶️ Example: a reporter fills Summary and Steps to reproduce, then submits.
+# 📌 Purpose: the form on the New issue page. On submit, GitHub turns each
+#    field label into a Markdown heading in the issue body, so every label
+#    starts with its own emoji and the intro lists them as a table of contents.
+# ▶️ Example: the title becomes "🐞 BUG: add login".
+# ⚠️ Branch for this issue: feature/<issue>-<slug>, kebab-case, at most 50
+#    characters, without the title prefix (npm run gf:feature:start).
 # =============================================================================
 
 # 🏷️ name: chooser card title
-name: Bug report
+name: 🐞 Bug report
 # 📄 description: one-line card subtitle
 description: Report a defect in this repository
-# 🏷️ title: default issue title; replace <slug> before submitting
-title: "🐞 BUG: <slug>"
+# 🏷️ title: default issue title; replace <summary> before submitting
+title: "🐞 BUG: <summary>"
 # 🏷️ labels: labels applied when the issue is opened
-labels: ["type:bug", "status:backlog"]
-# 🗂️ projects: adds the issue to the Master Roadmap board on creation
-projects: ["UdawgOrg/1"]
+labels: ["🐞 Bug Report", "📥 Needs Triage"]
 # 📋 body: ordered form elements
 body:
-  # 📝 markdown: static text, not a submitted field
+  # 📝 markdown: intro, table of contents and flow; not a submitted field
   - type: markdown
-    # ⚙️ attributes: element settings
     attributes:
-      # 📃 value: intro shown above the fields
       value: |
-        Thanks for reporting a defect in this repository.
-        If this is a vulnerability, stop and follow SECURITY.md. Do not add a security label.
-        Otherwise this form applies the type:bug and status:backlog labels. Fill every required section.
-  # 📝 textarea: multi-line input
+        ## 🐞 Report a bug
+
+        Thanks for reporting a defect. If it is a vulnerability, stop and follow SECURITY.md instead.
+
+        ## 🗂️ Table Of Contents
+
+        - 🧾 Summary
+        - 🎯 Expected behavior
+        - 💥 Actual behavior
+        - 🔁 Steps to reproduce
+        - 💻 Environment
+        - 📜 Logs (optional)
+        - 📎 Additional context (optional)
+
+        ## 🔁 From issue to merge
+
+        ```mermaid
+        flowchart LR
+            I["📝 🐞 Bug report issue"] --> T["🔎 Triage"]
+            T --> B["🌿 feature/&lt;issue&gt;-&lt;slug&gt;"]
+            B --> P["🔀 Pull request"]
+            P --> R["👀 Review + CI"]
+            R --> M["✅ Merge commit"]
+        ```
+  # 📝 textarea: summary
   - type: textarea
-    # 🆔 id: stable field id (not shown as the heading)
     id: summary
-    # ⚙️ attributes: label, help, and placeholder
     attributes:
-      # 🏷️ label: becomes the Markdown heading in the issue body
       label: "🧾 Summary"
-      # 💬 description: help text under the label
-      description: What is broken, in one or two sentences.
-      # ✏️ placeholder: grey hint inside the empty box
-      placeholder: The public export returns the wrong value when …
-    # ✅ validations: submit rules
+      description: "What is broken, in one or two sentences."
+      placeholder: "The public export returns the wrong value when …"
     validations:
-      # 🔒 required: true blocks submit when empty
       required: true
-  # 📝 textarea: expected outcome
+  # 📝 textarea: expected
   - type: textarea
-    # 🆔 id: expected
     id: expected
     attributes:
-      # 🏷️ label: Expected behavior
-      label: "✅ Expected behavior"
-      # 💬 description: contract or docs behavior
-      description: What the contract or docs say should happen.
-      # ✏️ placeholder: example of a correct result
-      placeholder: The call should return … / throw the documented error type …
+      label: "🎯 Expected behavior"
+      description: "What the contract or docs say should happen."
+      placeholder: "The call should return …"
     validations:
-      # 🔒 required: reporter must fill this in
       required: true
-  # 📝 textarea: what actually happened
+  # 📝 textarea: actual
   - type: textarea
-    # 🆔 id: actual
     id: actual
     attributes:
-      # 🏷️ label: Actual behavior
-      label: "❌ Actual behavior"
-      # 💬 description: observed result, including errors
-      description: What happened instead, including the error text if any.
-      # ✏️ placeholder: quoted because the text contains a colon
-      placeholder: "Threw TypeError: …"
+      label: "💥 Actual behavior"
+      description: "What happens instead. Paste the error message."
+      placeholder: "It throws …"
     validations:
-      # 🔒 required: reporter must fill this in
       required: true
-  # 📝 textarea: reproduction
+  # 📝 textarea: steps
   - type: textarea
-    # 🆔 id: steps
     id: steps
     attributes:
-      # 🏷️ label: Steps to reproduce
       label: "🔁 Steps to reproduce"
-      # 💬 description: ask for the smallest sequence
-      description: Smallest sequence that shows the defect. Prefer a snippet over a narrative.
-      # ✏️ placeholder: numbered steps (literal block)
+      description: "The smallest steps that show the bug."
       placeholder: |
-        1. …
+        1. npm run setup
         2. …
-        3. …
     validations:
-      # 🔒 required: reporter must fill this in
       required: true
-  # 📝 textarea: runtime context
+  # 📝 textarea: environment
   - type: textarea
-    # 🆔 id: environment
     id: environment
     attributes:
-      # 🏷️ label: Environment
       label: "💻 Environment"
-      # 💬 description: Node from .nvmrc, OS, package version
-      description: Node from `.nvmrc`, OS, and the package version or commit you ran.
-      # ✏️ placeholder: bullet list the reporter can edit
-      placeholder: |
-        - Node: (version in .nvmrc)
-        - OS: …
-        - Package: (name and version from package.json, commit …)
+      description: "Node.js version, OS, and package version."
+      placeholder: "Node.js 26.x, Windows 11, v1.0.4"
     validations:
-      # 🔒 required: reporter must fill this in
       required: true
-  # 📝 textarea: optional extra notes
+  # 📝 textarea: logs
   - type: textarea
-    # 🆔 id: context
+    id: logs
+    attributes:
+      label: "📜 Logs"
+      description: "Relevant log output. Remove secrets first."
+      render: shell
+    validations:
+      required: false
+  # 📝 textarea: context
+  - type: textarea
     id: context
     attributes:
-      # 🏷️ label: Additional context
       label: "📎 Additional context"
-      # 💬 description: logs and links
-      description: Logs, related issues, or anything else that helps. Optional.
-      # ✏️ placeholder: empty hint
-      placeholder: …
+      description: "Links, screenshots or a downstream repository."
     validations:
-      # 🔓 required: false allows an empty box
       required: false

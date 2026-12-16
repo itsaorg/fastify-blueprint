@@ -1,48 +1,81 @@
 # =============================================================================
-# 🛡️ Security hardening — GitHub issue form for planned security work
+# 🛡️ Security hardening — GitHub issue form
 # =============================================================================
-# 📌 Purpose: track hardening that is safe to discuss in the open (headers,
-#    rate limits, dependency policy, key rotation runbooks). An undisclosed
-#    vulnerability never goes here: follow SECURITY.md and open a private
-#    security advisory instead.
-# ▶️ Example: "Add a CSP report-only header to admin.udawg.com".
+# 📌 Purpose: the form on the New issue page. On submit, GitHub turns each
+#    field label into a Markdown heading in the issue body, so every label
+#    starts with its own emoji and the intro lists them as a table of contents.
+# ▶️ Example: the title becomes "🛡️ SEC: add login".
+# ⚠️ Branch for this issue: feature/<issue>-<slug>, kebab-case, at most 50
+#    characters, without the title prefix (npm run gf:feature:start).
 # =============================================================================
 
-name: Security hardening
+# 🏷️ name: chooser card title
+name: 🛡️ Security hardening
+# 📄 description: one-line card subtitle
 description: Plan a security improvement that is safe to discuss openly
-title: "🛡️ SEC: <slug>"
-labels: ["type:security", "status:backlog"]
-# 🗂️ projects: adds the issue to the Master Roadmap board on creation
-projects: ["UdawgOrg/1"]
+# 🏷️ title: default issue title; replace <summary> before submitting
+title: "🛡️ SEC: <summary>"
+# 🏷️ labels: labels applied when the issue is opened
+labels: ["🧹 Chore", "🔥 Priority: High", "📥 Needs Triage"]
+# 📋 body: ordered form elements
 body:
+  # 📝 markdown: intro, table of contents and flow; not a submitted field
   - type: markdown
     attributes:
       value: |
-        I use this form for hardening work only. If you found a live vulnerability, stop and follow SECURITY.md.
-        This form applies the type:security and status:backlog labels.
+        ## 🛡️ Plan hardening
+
+        For hardening work only. If you found a live vulnerability, stop and follow SECURITY.md.
+
+        ## 🗂️ Table Of Contents
+
+        - ⚠️ Risk
+        - 🔒 Proposed hardening
+        - ✅ Acceptance criteria
+        - 📎 Additional context (optional)
+
+        ## 🔁 From issue to merge
+
+        ```mermaid
+        flowchart LR
+            I["📝 🛡️ Security hardening issue"] --> T["🔎 Triage"]
+            T --> B["🌿 feature/&lt;issue&gt;-&lt;slug&gt;"]
+            B --> P["🔀 Pull request"]
+            P --> R["👀 Review + CI"]
+            R --> M["✅ Merge commit"]
+        ```
+  # 📝 textarea: risk
   - type: textarea
     id: risk
     attributes:
-      label: Risk
-      description: What could go wrong today, and who or what it affects.
-      placeholder: Admin pages accept framing from any origin, so …
+      label: "⚠️ Risk"
+      description: "What could go wrong today, and who or what it affects."
     validations:
       required: true
+  # 📝 textarea: change
   - type: textarea
     id: change
     attributes:
-      label: Proposed hardening
-      description: The change, named by file, service, or setting.
-      placeholder: Add frame-ancestors 'none' to nginx/conf.d/sites.conf for admin.udawg.com.
+      label: "🔒 Proposed hardening"
+      description: "The change, named by file, service or setting."
     validations:
       required: true
+  # 📝 textarea: acceptance
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria
-      description: Checks that prove the hardening works.
+      label: "✅ Acceptance criteria"
+      description: "Checks that prove the hardening works."
       placeholder: |
-        - [ ] `npm run check` stays green
-        - [ ] The header shows in a curl -I response from staging
+        - [ ] `npm run check` passes
+        - [ ] A test covers …
     validations:
       required: true
+  # 📝 textarea: context
+  - type: textarea
+    id: context
+    attributes:
+      label: "📎 Additional context"
+      description: "Links or references. Never paste secrets."
+    validations:
+      required: false

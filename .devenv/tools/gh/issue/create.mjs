@@ -4,12 +4,12 @@
  * 🐛 Create issue
  * ---------------------------------------------------------------
  * Creates a GitHub issue from `.github/ISSUE_BODY.md` (override
- * with `BODY_FILE`). Prompts for a title when interactive. Set
- * `DRY_RUN=true` to print the `gh` command and skip creation —
- * use `issue/preview.mjs` for that path.
+ * with `--body-file <path>` or `BODY_FILE`). Supports `--yes` (`-y`),
+ * repeatable `--label <name>`, and `--title <text>` for scripts.
  *
  * HOW TO RUN:
- *   node .devenv/tools/gh/issue/create.mjs
+ *   npm run gh:issue:create
+ *   npm run gh:issue:create -- --body-file .git/issue.md --label "🧹 Chore" --yes
  *   DRY_RUN=true node .devenv/tools/gh/issue/create.mjs
  *   node .devenv/tools/gh/issue/preview.mjs
  *
@@ -39,6 +39,8 @@ import {
   askYesNo,
   boxBanner,
   boxDone,
+  forwardedArgs,
+  hasYesFlag,
   isInteractive,
   logError,
   logGo,
@@ -49,7 +51,27 @@ import {
   run,
 } from "../../../lib/tool-lib.mjs";
 
-const bodyFile = process.env.BODY_FILE || path.join(repoRoot, ".github", "ISSUE_BODY.md");
+const cliArgs = forwardedArgs();
+const lastArg = (flag) => {
+  const index = cliArgs.lastIndexOf(flag);
+  return index >= 0 ? cliArgs[index + 1] : undefined;
+};
+const allArgs = (flag) => {
+  const values = [];
+  for (let i = 0; i < cliArgs.length - 1; i += 1) {
+    if (cliArgs[i] === flag) {
+      values.push(cliArgs[i + 1]);
+    }
+  }
+  return values;
+};
+
+const defaultBodyFile = path.join(repoRoot, ".github", "ISSUE_BODY.md");
+const rawBodyFile = lastArg("--body-file") || process.env.BODY_FILE;
+const bodyFile = rawBodyFile ? path.resolve(repoRoot, rawBodyFile) : defaultBodyFile;
+const cliTitle = lastArg("--title");
+const cliRepo = lastArg("--repo");
+const cliLabels = allArgs("--label");
 const dryRun = process.env.DRY_RUN === "true";
 
 /**
@@ -69,9 +91,12 @@ function gh(args) {
  * @returns {string} Parsed title.
  */
 function parseTitle(text) {
-  const line = text.split(/\r?\n/).find((row) => /^# `/.test(row)) || "";
-  const match = line.match(/^# `([^`]+)`: (.*)$/);
-  return match ? `${match[1]}: ${match[2]}` : "";
+  const line = text.split(/\r?\n/).find((row) => /^# /.test(row)) || "";
+  const tagged = line.match(/^# `([^`]+)`: (.*)$/);
+  if (tagged) {
+    return `${tagged[1]}: ${tagged[2]}`;
+  }
+  return line.startsWith("# ") ? line.slice(2).trim() : "";
 }
 
 /**
@@ -165,18 +190,21 @@ if (!text.trim()) {
   process.exit(1);
 }
 
-const title = parseTitle(text);
+const title = cliTitle || parseTitle(text);
 if (!title) {
-  logError("Could not parse a title. Expected: # `tag`: Title");
+  logError("Could not parse a title. Expected: # `tag`: Title or # Title");
   process.exit(1);
 }
 const assignees = parseAssignees(text);
-const labels = await selectLabels();
+const labels = cliLabels.length > 0 ? cliLabels : await selectLabels();
 logInfo(`Title: ${title}`);
 logInfo(`Labels: ${labels.join(", ") || "(none)"}`);
 logInfo(`Assignees: ${assignees.join(", ") || "(none)"}`);
 
 const args = ["issue", "create", "--title", title, "--body-file", bodyFile];
+if (cliRepo) {
+  args.push("--repo", cliRepo);
+}
 for (const label of labels) {
   args.push("--label", label);
 }
@@ -191,7 +219,7 @@ if (dryRun) {
   process.exit(0);
 }
 
-if (!(await askYesNo("Create this issue?", false))) {
+if (!hasYesFlag() && !(await askYesNo("Create this issue?", false))) {
   logSkip("Cancelled.");
   process.exit(0);
 }
@@ -199,11 +227,13 @@ if (!(await askYesNo("Create this issue?", false))) {
 try {
   const created = gh(args).trim();
   logOk(created);
-  writeFileSync(
-    bodyFile,
-    "<!--\n Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.\n SPDX-License-Identifier: Apache-2.0\n-->\n",
-  );
-  logOk("Cleared the issue body file.");
+  if (bodyFile === defaultBodyFile) {
+    writeFileSync(
+      bodyFile,
+      "<!--\n Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.\n SPDX-License-Identifier: Apache-2.0\n-->\n",
+    );
+    logOk("Cleared the issue body file.");
+  }
   boxDone("create issue");
 } catch (error) {
   logError(error instanceof Error ? error.message : String(error));
